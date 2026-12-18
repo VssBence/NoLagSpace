@@ -1,9 +1,10 @@
 # NoLagSpace (nem hivatalos)
 
-Nagyon zavart, hogy a hivatalos drónbejelentő oldal nekem telefonon gyakorlatilag használhatatlan volt.
-Megcsináltam magamnak egy használható változatot, és megosztom azokkal, akik szabályosan szeretnének drónozni.
+Nálam telefonon a hivatalos drónbejelentő oldal sokszor nagyon lassú volt, ezért csináltam magamnak egy
+gyorsabb változatot, és megosztom azokkal, akik szabályosan szeretnének drónozni.
 
-**[Letöltés (APK)](../../releases/latest)**: telepítéskor az Android egyszer rákérdez az ismeretlen
+**[Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk)**
+(Android 7 vagy újabb, iPhone-ra nincs). Telepítéskor az Android egyszer rákérdez az ismeretlen
 forrásra. A frissítésekről az alkalmazás magától szól. Még korai béta.
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
@@ -11,7 +12,7 @@ forrásra. A frissítésekről az alkalmazás magától szól. Még korai béta.
 
 ## Nem akad
 
-| Telefonon mérve | Hivatalos oldal | NoLagSpace |
+| Egy telefonon mérve (2026. dec.) | Hivatalos oldal | NoLagSpace |
 |---|---|---|
 | Tiltott zónák | volt, hogy meg sem jelentek | kb. 3,5 mp |
 | Start után | kb. 85 mp fagyás | nincs akadás |
@@ -21,9 +22,10 @@ Az új repülés az előző beállításaiddal indul, és repülés közben ért
 
 ## Biztonságos?
 
-Igen. Ugyanazt a hivatalos oldalt tölti be, csak gyorsabban.
+Ugyanazt a hivatalos oldalt tölti be, csak gyorsabban.
 
-- A jelszavadat nem látja, és nincs mögötte saját szerver, követés vagy reklám.
+- Belépési adatot nem ment el és nem küld sehova. Nincs saját szerver, követés vagy reklám, frissítést
+  csak a GitHubon keres.
 - Amit beküldesz, azt a hivatalos alkalmazás küldi el, változtatás nélkül.
 - Zónát soha nem rejt el.
 - Ha a hivatalos oldal megváltozik, minden javítást kikapcsol, és az eredeti fut tovább.
