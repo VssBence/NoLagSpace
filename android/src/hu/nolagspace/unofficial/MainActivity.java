@@ -65,9 +65,11 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private View offline;
+    private View splash;
+    private TextView splashText;
     private volatile String pageHost = "";
-    private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private final java.util.List<GeolocationPermissions.Callback> pendingGeo = new java.util.ArrayList<>();
     private FlightNotifier notifier;
     private Updater updater;
     private ConnectivityManager.NetworkCallback netCallback;
@@ -87,7 +89,11 @@ public class MainActivity extends Activity {
         offline = buildOfflineView();
         offline.setVisibility(View.GONE);
         root.addView(offline, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        splash = buildSplash();
+        root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        bg.postDelayed(splashSlow, SPLASH_SLOW_MS);
+        bg.postDelayed(this::hideSplash, SPLASH_HARD_LIMIT_MS); // never cover the app for longer than this
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -121,17 +127,21 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                keyGiven = false;
                 pageHost = Uri.parse(url).getHost() == null ? "" : Uri.parse(url).getHost();
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) showOffline(true);
+                if (req.isForMainFrame()) { hideSplash(); showOffline(true); }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageHost = Uri.parse(url).getHost() == null ? "" : Uri.parse(url).getHost();
+                // Other pages (GoodID login) have no ready signal; the app page gets a safety limit.
+                if (!APP_HOST.equals(pageHost)) hideSplash();
+                else bg.postDelayed(hideSplashLater, SPLASH_MAX_AFTER_LOAD_MS);
                 if (APP_HOST.equals(pageHost)) {
                     bg.removeCallbacks(bootCheck);
                     bg.postDelayed(bootCheck, BOOT_CHECK_MS);
@@ -142,20 +152,27 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                // Only the official app page gets the position; other pages and iframes never do.
+                Uri o = Uri.parse(origin);
+                if (Flags.DEBUG) Log.i(TAG, "location asked by " + origin);
+                if (!"https".equals(o.getScheme()) || !APP_HOST.equals(o.getHost())) { cb.invoke(origin, false, false); return; }
                 if (hasLocationPermission()) {
-                    cb.invoke(origin, true, "https://app.mydronespace.hu".equals(origin));
+                    cb.invoke(origin, true, false); // not retained: Android's own permission decides each time
                 } else {
+                    boolean asking = !pendingGeo.isEmpty();
+                    pendingGeo.add(cb);
                     pendingGeoOrigin = origin;
-                    pendingGeoCallback = cb;
-                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+                    if (!asking) requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
                 }
             }
         });
 
         watchNetwork();
+        // A grant retained by an earlier test build would bypass Android's permission: always start clean.
+        GeolocationPermissions.getInstance().clearAll();
 
         if (savedInstanceState != null) {
-            web.restoreState(savedInstanceState);
+            if (web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);
         } else {
             web.loadUrl(START_URL);
         }
@@ -171,9 +188,17 @@ public class MainActivity extends Activity {
         updater.autoCheck();
     }
 
+    /**
+     * Random per app start. Android puts the bridge into every frame of the page, iframes included, so
+     * each call must carry this key, which only our loader (injected into the official app) receives.
+     */
+    private final String bridgeKey = java.util.UUID.randomUUID().toString();
+    /** The key goes only to the first loader request of a page load: the official page's own. */
+    private volatile boolean keyGiven;
+
     /** Called from the page (mds-core.js). Only acts while the official app page is loaded. */
     final class Bridge {
-        private boolean fromApp() { return APP_HOST.equals(pageHost); }
+        private boolean ok(String key) { return APP_HOST.equals(pageHost) && bridgeKey.equals(key); }
 
         @JavascriptInterface
         public String appVersion() {
@@ -182,8 +207,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void flight(final String json) {
-            if (!fromApp()) return;
+        public void flight(final String key, final String json) {
+            if (!ok(key)) return;
             runOnUiThread(() -> {
                 if (json != null && !json.isEmpty()) askNotificationPermission();
                 notifier.update(json);
@@ -196,8 +221,8 @@ public class MainActivity extends Activity {
          * Android's location service for a fresh one, delivered to window.__mdsNativePosition.
          */
         @JavascriptInterface
-        public String lastLocation() {
-            if (!fromApp() || !hasLocationPermission()) return "";
+        public String lastLocation(String key) {
+            if (!ok(key) || !hasLocationPermission()) return "";
             Location best = null;
             LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
             for (String prov : new String[]{"fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
@@ -211,17 +236,20 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void requestFreshLocation() {
-            if (!fromApp() || !hasLocationPermission()) return;
+        public void requestFreshLocation(String key) {
+            if (!ok(key) || !hasLocationPermission()) return;
             runOnUiThread(MainActivity.this::freshLocation);
         }
 
         @JavascriptInterface
-        public String updateAvailable() { return fromApp() ? updater.available() : ""; }
+        public void pageReady(String key) { if (ok(key)) runOnUiThread(MainActivity.this::hideSplash); }
 
         @JavascriptInterface
-        public void checkUpdate() {
-            if (!fromApp()) return;
+        public String updateAvailable(String key) { return ok(key) ? updater.available() : ""; }
+
+        @JavascriptInterface
+        public void checkUpdate(String key) {
+            if (!ok(key)) return;
             runOnUiThread(() -> updater.check(true));
         }
     }
@@ -246,8 +274,9 @@ public class MainActivity extends Activity {
                     @Override public void onProviderDisabled(String p) { }
                 }, getMainLooper());
             }
-        } catch (SecurityException e) {
-            Log.w(TAG, "no location permission", e);
+        } catch (Exception e) {
+            // No permission, or no such location provider on this device (e.g. no GPS).
+            Log.w(TAG, "fresh location unavailable", e);
         }
     }
 
@@ -336,6 +365,67 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    // ------------------------------------------------------------------ loading screen
+    // Until the official page has drawn something the WebView is empty (black). When the server is slow
+    // that can take many seconds, so a plain loading screen says that the app itself is working.
+    private static final long SPLASH_SLOW_MS = 2000;
+    private static final long SPLASH_MAX_AFTER_LOAD_MS = 8000;
+    private static final long SPLASH_HARD_LIMIT_MS = 30_000;
+    private final Runnable splashSlow = () -> {
+        if (splashText != null) splashText.setText("Az alkalmazás működik, csak a szerver lassú…");
+    };
+
+    private View buildSplash() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundColor(Color.WHITE);
+        box.setClickable(true);
+
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+        box.addView(icon, new LinearLayout.LayoutParams(dp(88), dp(88)));
+
+        TextView name = new TextView(this);
+        name.setText("NoLagSpace");
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTextColor(0xFF1D1D1D);
+        name.setGravity(Gravity.CENTER);
+        name.setPadding(0, dp(14), 0, 0);
+        box.addView(name);
+
+        TextView sub = new TextView(this);
+        sub.setText("nem hivatalos");
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        sub.setTextColor(0xFF777777);
+        sub.setGravity(Gravity.CENTER);
+        box.addView(sub);
+
+        android.widget.ProgressBar spin = new android.widget.ProgressBar(this);
+        spin.setIndeterminate(true);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        sp.topMargin = dp(32);
+        box.addView(spin, sp);
+
+        splashText = new TextView(this);
+        splashText.setText("Betöltés…");
+        splashText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        splashText.setTextColor(0xFF555555);
+        splashText.setGravity(Gravity.CENTER);
+        splashText.setPadding(dp(32), dp(12), dp(32), 0);
+        box.addView(splashText);
+        return box;
+    }
+
+    private final Runnable hideSplashLater = this::hideSplash;
+
+    private void hideSplash() {
+        bg.removeCallbacks(splashSlow);
+        if (splash == null || splash.getVisibility() == View.GONE) return;
+        splash.animate().alpha(0f).setDuration(200).withEndAction(() -> splash.setVisibility(View.GONE)).start();
+    }
+
     private void showOffline(boolean show) {
         offline.setVisibility(show ? View.VISIBLE : View.GONE);
     }
@@ -374,7 +464,9 @@ public class MainActivity extends Activity {
         try {
             String raw = uri.buildUpon().appendQueryParameter("mdsraw", "1").build().toString();
             String core = readAsset("mds-core.js");
-            String js = core + "\n;window.__mdsBoot(" + jsString(raw) + ");\n";
+            String key;
+            synchronized (this) { key = keyGiven ? "" : bridgeKey; keyGiven = true; }
+            String js = core + "\n;window.__mdsBoot(" + jsString(raw) + "," + jsString(key) + ");\n";
             Map<String, String> headers = new HashMap<>();
             headers.put("Cache-Control", "no-store");
             return new WebResourceResponse("application/javascript", "utf-8", 200, "OK", headers,
@@ -505,10 +597,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        if (requestCode == 1 && pendingGeoCallback != null) {
-            pendingGeoCallback.invoke(pendingGeoOrigin, hasLocationPermission(), false);
-            pendingGeoCallback = null;
-            pendingGeoOrigin = null;
+        if (requestCode == 1 && !pendingGeo.isEmpty()) {
+            boolean granted = hasLocationPermission();
+            for (GeolocationPermissions.Callback cb : pendingGeo) cb.invoke(pendingGeoOrigin, granted, false);
+            pendingGeo.clear();
         }
         if (requestCode == 2) {
             // Notification permission answered: post the current flight state again.

@@ -19,7 +19,7 @@
     if (window.__mdsBoot) return;
 
     const TAG = '[NoLagSpace]';
-    const VERSION = '0.3.0';
+    const VERSION = '0.3.3';
     // Builds of the official app these patches were tested against (CLIENT_CONFIG.sentry.release).
     const KNOWN_RELEASES = ['5cb887dd49a794d514bfc844e6c40dcd35d82df2'];
     const ZONE_REFRESH_MS = 120000;     // change check while the app is visible
@@ -133,7 +133,23 @@
     }
 
     // ------------------------------------------------------------------ small helpers
-    const android = () => (window.MdsAndroid && typeof window.MdsAndroid.flight === 'function') ? window.MdsAndroid : null;
+    // The Android bridge. Every call carries the per-start key the app gave our loader (see __mdsBoot),
+    // so iframes in the page cannot use it.
+    let bridgeKey = '';
+    let bridge = null;
+    const android = () => {
+        const A = window.MdsAndroid;
+        if (!A || typeof A.flight !== 'function' || !bridgeKey) return null;
+        return bridge || (bridge = {
+            appVersion: () => A.appVersion(),
+            flight: (json) => A.flight(bridgeKey, json),
+            lastLocation: () => A.lastLocation(bridgeKey),
+            requestFreshLocation: () => A.requestFreshLocation(bridgeKey),
+            pageReady: () => A.pageReady(bridgeKey),
+            updateAvailable: () => A.updateAvailable(bridgeKey),
+            checkUpdate: () => A.checkUpdate(bridgeKey),
+        });
+    };
     const pad = (n) => String(n).padStart(2, '0');
     const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     // Time, with the date in front when it is not today (e.g. "12.14. 18:05").
@@ -242,7 +258,7 @@
             // Saved zones are amber only while young; an old saved copy is red, like any old data.
             else if (z.savedAt && !z.checkedAt && now - z.savedAt < ZONE_STALE_MS) { text = `Mentett ${hhmm(z.savedAt)}`; cls = 'saved'; }
             else { const t = z.checkedAt || z.savedAt; text = `Nem friss · ${t ? stamp(t) : '–'}`; cls = 'stale'; }
-            if (!navigator.onLine && z.mode !== 'waiting') { text = `Offline · ${stamp(z.checkedAt || z.savedAt)}`; cls = 'stale'; }
+            if (!navigator.onLine && z.mode !== 'waiting') { const t = z.checkedAt || z.savedAt; text = t ? `Offline · ${stamp(t)}` : 'Offline'; cls = 'stale'; }
             this.badge.style.display = 'flex'; this.badge.className = cls;
             setKids(this.badge, el('span', { className: 'dot' }), el('span', { textContent: text }),
                 el('span', { className: 'menu' }, el('i'), el('i'), el('i'), updateAvailable() ? el('b', { className: 'upd', title: 'Új verzió érhető el' }) : ''));
@@ -988,8 +1004,22 @@
         };
     }
 
-    window.__mdsBoot = async function (url) {
+    // Android shows a native loading screen until the official app has drawn something.
+    function signalReady() {
+        const a = android(); if (!a) return;
+        const t0 = Date.now();
+        const tick = () => {
+            const root = document.getElementById('main-app');
+            if ((root && root.children.length) || Date.now() - t0 > 60000) { try { a.pageReady(); } catch (e) { /* ignore */ } return; }
+            setTimeout(tick, 100);
+        };
+        tick();
+    }
+
+    window.__mdsBoot = async function (url, key) {
+        bridgeKey = key || '';
         watchSlowServer();
+        signalReady();
         window.__mdsBooted = true; // Android checks this to notice when our code was never injected
         const release = window.CLIENT_CONFIG && window.CLIENT_CONFIG.sentry && window.CLIENT_CONFIG.sentry.release;
         state.release = release; state.tested = KNOWN_RELEASES.includes(release);

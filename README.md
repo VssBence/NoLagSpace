@@ -5,7 +5,10 @@ gyorsabb változatot, és megosztom azokkal, akik szabályosan szeretnének dró
 
 **[Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk)**
 (Android 7 vagy újabb, iPhone-ra nincs). Telepítéskor az Android egyszer rákérdez az ismeretlen
-forrásra. A frissítésekről az alkalmazás magától szól. Még korai béta.
+forrásra. Ha a Play Protect figyelmeztet, a „Telepítés mégis” gombbal mehetsz tovább. A frissítésekről
+az alkalmazás magától szól. Még korai béta.
+
+![A térkép a zónákkal, a NoLagSpace menü és a mért gyorsulás](docs/img/showcase.png)
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
 > jelented be. A NoLagSpace nem mondja meg, hol szabad repülni: a légteret neked kell ellenőrizned.
