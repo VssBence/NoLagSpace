@@ -35,6 +35,15 @@ final class Updater {
         this.prefs = act.getSharedPreferences("updater", Activity.MODE_PRIVATE);
     }
 
+    /** Called on the UI thread when the "update available" state may have changed (red dot in the page). */
+    Runnable onAvailableChanged;
+
+    /** The newer version found by the last check ("" if none). Survives restarts until it is installed. */
+    String available() {
+        try { return prefs.getInt("availCode", 0) > currentVersionCode() ? prefs.getString("availName", "") : ""; }
+        catch (Exception e) { return ""; }
+    }
+
     static boolean configured() { return Flags.UPDATE_URL != null && !Flags.UPDATE_URL.isEmpty(); }
 
     void autoCheck() {
@@ -54,7 +63,9 @@ final class Updater {
                 final int code = o.getInt("versionCode");
                 final int mine = currentVersionCode();
                 if (code <= mine) markChecked();
+                prefs.edit().putInt("availCode", code).putString("availName", o.optString("versionName", "?")).apply();
                 act.runOnUiThread(() -> {
+                    if (onAvailableChanged != null) onAvailableChanged.run();
                     if (code > mine) offer(o);
                     else if (manual) toast("Ez a legfrissebb verzió.");
                 });

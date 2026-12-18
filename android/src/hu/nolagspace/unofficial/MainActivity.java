@@ -165,6 +165,9 @@ public class MainActivity extends Activity {
         if (savedInstanceState == null && !fromHistory) handleIntent(getIntent());
         setIntent(new Intent());
         loginReturn(false); // left on by a login the app did not survive
+        updater.onAvailableChanged = () -> {
+            if (APP_HOST.equals(pageHost)) web.evaluateJavascript("window.__mdsUpdateChanged&&window.__mdsUpdateChanged()", null);
+        };
         updater.autoCheck();
     }
 
@@ -212,6 +215,9 @@ public class MainActivity extends Activity {
             if (!fromApp() || !hasLocationPermission()) return;
             runOnUiThread(MainActivity.this::freshLocation);
         }
+
+        @JavascriptInterface
+        public String updateAvailable() { return fromApp() ? updater.available() : ""; }
 
         @JavascriptInterface
         public void checkUpdate() {

@@ -164,6 +164,10 @@
               #mds-lite-badge .dot{width:10px;height:10px;border-radius:50%;background:#2e7d32;flex:none}
               #mds-lite-badge .menu{display:inline-flex;flex-direction:column;justify-content:space-between;width:16px;height:12px;
                 margin-left:4px;flex:none}
+              #mds-lite-badge .menu{position:relative}
+              #mds-lite-badge .menu .upd{position:absolute;right:-5px;top:-5px}
+              #mds-lite-panel .upd,#mds-lite-badge .upd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d32f2f;box-shadow:0 0 0 2px #fff}
+              #mds-lite-panel .mds-btn.has-upd .upd{margin-right:7px;vertical-align:1px}
               #mds-lite-badge .menu i{display:block;height:2px;border-radius:1px;background:currentColor}
               #mds-lite-badge:active{transform:scale(.95);background:#eef2ff}
               #mds-lite-badge.saved .dot{background:#f9a825}
@@ -240,7 +244,8 @@
             else { const t = z.checkedAt || z.savedAt; text = `Nem friss · ${t ? stamp(t) : '–'}`; cls = 'stale'; }
             if (!navigator.onLine && z.mode !== 'waiting') { text = `Offline · ${stamp(z.checkedAt || z.savedAt)}`; cls = 'stale'; }
             this.badge.style.display = 'flex'; this.badge.className = cls;
-            setKids(this.badge, el('span', { className: 'dot' }), el('span', { textContent: text }), el('span', { className: 'menu' }, el('i'), el('i'), el('i')));
+            setKids(this.badge, el('span', { className: 'dot' }), el('span', { textContent: text }),
+                el('span', { className: 'menu' }, el('i'), el('i'), el('i'), updateAvailable() ? el('b', { className: 'upd', title: 'Új verzió érhető el' }) : ''));
             this.badge.title = 'Zónák utolsó frissítése – koppints a részletekért';
         },
         openPanel() {
@@ -279,7 +284,10 @@
             }
             const buttons = el('div', { className: 'row' });
             if (state.patched && window.__mdsRest) buttons.append(el('button', { className: 'mds-btn', textContent: 'Zónák frissítése', onclick: () => { window.__mdsRest.refreshNow(); this.closePanel(); } }));
-            if (a && a.checkUpdate) buttons.append(el('button', { className: 'mds-btn', textContent: 'Frissítés keresése', onclick: (ev) => {
+            const upd = updateAvailable();
+            if (a && a.checkUpdate && upd) buttons.append(el('button', { className: 'mds-btn has-upd', onclick: () => a.checkUpdate() },
+                el('b', { className: 'upd' }), `Frissítés: ${upd}`));
+            else if (a && a.checkUpdate) buttons.append(el('button', { className: 'mds-btn', textContent: 'Frissítés keresése', onclick: (ev) => {
                 // The panel stays open; the result comes as an Android message (or the update dialog).
                 const b = ev.currentTarget; if (b.disabled) return;
                 b.disabled = true; b.textContent = 'Keresés…'; a.checkUpdate();
@@ -354,6 +362,9 @@
         closePanel() { if (this.panel) this.panel.classList.remove('open', 'bottom'); },
     };
     setInterval(() => { if (state.zones.mode !== 'waiting') ui.renderBadge(); }, 30000);
+    // Android only: a newer NoLagSpace version was found (red dot on the badge and the panel button).
+    function updateAvailable() { try { const a = android(); return a && a.updateAvailable ? a.updateAvailable() : ''; } catch (e) { return ''; } }
+    window.__mdsUpdateChanged = () => ui.renderBadge();
     window.addEventListener('online', () => { ui.renderBadge(); if (window.__mdsRest) window.__mdsRest.refreshNow(); });
     window.addEventListener('offline', () => ui.renderBadge());
 
