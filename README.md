@@ -68,8 +68,10 @@ vagy reklám.
 
 ## Telepítés
 
-Az alkalmazás még tesztelés alatt áll, letölthető APK egyelőre nincs. Ha lesz, a
-[Releases](../../releases) oldalon találod, és az alkalmazás magától szól, ha újabb változat jön ki.
+Az APK-t a [Releases](../../releases/latest) oldalról töltheted le (`NoLagSpace-<verzió>.apk`).
+Telepítéskor az Android megkérdezi, engedélyezed-e az ismeretlen forrásból származó alkalmazásokat a
+böngésződnek, ezt egyszer jóvá kell hagyni. Utána az alkalmazás magától szól, ha újabb változat jön ki.
+Még korai béta, úgyhogy ha valami furcsa, nézd meg a hivatalos oldalon is.
 
 Saját fordításhoz Android SDK és JDK kell: `bash android/build.sh`
 
