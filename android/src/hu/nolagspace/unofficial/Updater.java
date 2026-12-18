@@ -51,9 +51,9 @@ final class Updater {
         new Thread(() -> {
             try {
                 JSONObject o = new JSONObject(httpText(Flags.UPDATE_URL));
-                prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
                 final int code = o.getInt("versionCode");
                 final int mine = currentVersionCode();
+                if (code <= mine) markChecked();
                 act.runOnUiThread(() -> {
                     if (code > mine) offer(o);
                     else if (manual) toast("Ez a legfrissebb verzió.");
@@ -63,24 +63,31 @@ final class Updater {
                 if (manual) act.runOnUiThread(() -> toast("Még nincs letölthető kiadás."));
             } catch (Exception e) {
                 android.util.Log.w(MainActivity.TAG, "update check failed", e);
-                if (manual) act.runOnUiThread(() -> toast("Nem sikerült frissítést keresni. Van internet?"));
+                if (manual) act.runOnUiThread(() -> toast("Nem sikerült frissítést keresni. Próbáld újra később."));
             }
         }).start();
     }
 
+    private void markChecked() { prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply(); }
+
+    /** Dialogs need a live activity; the check may finish after it was closed. */
+    private boolean gone() { return act.isFinishing() || act.isDestroyed(); }
+
     private void offer(final JSONObject o) {
+        if (gone()) return;
         String name = o.optString("versionName", "?");
         String notes = o.optString("notes", "");
         new AlertDialog.Builder(act)
             .setTitle("Új verzió: " + name)
             .setMessage((notes.isEmpty() ? "" : notes + "\n\n") + "Letöltöd és telepíted most?")
             .setPositiveButton("Frissítés", (d, w) -> download(o))
-            .setNegativeButton("Később", null)
+            .setNegativeButton("Később", (d, w) -> markChecked())
             .show();
     }
 
     private void download(final JSONObject o) {
         if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
+            if (gone()) return;
             new AlertDialog.Builder(act)
                 .setTitle("Engedély szükséges")
                 .setMessage("A frissítés telepítéséhez egyszer engedélyezd, hogy a NoLagSpace alkalmazásokat telepíthessen. Utána próbáld újra a frissítést.")
@@ -91,6 +98,7 @@ final class Updater {
         }
         toast("Frissítés letöltése…");
         new Thread(() -> {
+            PackageInstaller.Session session = null;
             try {
                 String apkUrl = o.getString("apk");
                 String want = o.getString("sha256").toLowerCase();
@@ -99,7 +107,7 @@ final class Updater {
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 params.setAppPackageName(act.getPackageName());
                 int sid = pi.createSession(params);
-                PackageInstaller.Session session = pi.openSession(sid);
+                session = pi.openSession(sid);
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
                 HttpURLConnection c = open(apkUrl);
                 try (InputStream in = c.getInputStream(); OutputStream out = session.openWrite("base.apk", 0, -1)) {
@@ -119,6 +127,7 @@ final class Updater {
                 session.close();
             } catch (Exception e) {
                 android.util.Log.w(MainActivity.TAG, "update download failed", e);
+                if (session != null) try { session.abandon(); } catch (Exception ignored) { /* already closed */ }
                 act.runOnUiThread(() -> toast("A frissítés letöltése nem sikerült."));
             }
         }).start();
@@ -145,7 +154,9 @@ final class Updater {
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);
-        if (c.getResponseCode() != 200) throw new IllegalStateException("HTTP " + c.getResponseCode());
+        int rc = c.getResponseCode();
+        if (rc == 404) throw new java.io.FileNotFoundException(url);
+        if (rc != 200) throw new IllegalStateException("HTTP " + rc);
         return c;
     }
 

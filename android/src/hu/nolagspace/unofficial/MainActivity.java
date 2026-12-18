@@ -159,7 +159,11 @@ public class MainActivity extends Activity {
         } else {
             web.loadUrl(START_URL);
         }
-        handleIntent(getIntent());
+        // Only a fresh launch acts on its intent. After a restart, or when reopened from the recent apps,
+        // Android hands back the old intent: an already used login link or a "Befejezés" tap.
+        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (savedInstanceState == null && !fromHistory) handleIntent(getIntent());
+        setIntent(new Intent());
         loginReturn(false); // left on by a login the app did not survive
         updater.autoCheck();
     }
@@ -251,11 +255,22 @@ public class MainActivity extends Activity {
         handleIntent(intent);
     }
 
+    /**
+     * Shows the page's finish confirmation. After a cold start the page and the flight are not loaded
+     * yet, so this retries every second for up to 30 s until the official Finish button exists.
+     */
+    private void askFinish(int attempt) {
+        if (attempt > 30 || web == null) return;
+        web.evaluateJavascript(
+            "(window.__mdsFinishReady&&window.__mdsFinishReady())?(window.__mdsAskFinish(),'1'):'0'",
+            r -> { if (!"\"1\"".equals(r)) web.postDelayed(() -> askFinish(attempt + 1), 1000); });
+    }
+
     private void handleIntent(Intent intent) {
         if (intent == null || intent.getAction() == null) return;
         if (FlightNotifier.ACTION_FINISH.equals(intent.getAction())) {
             // Opened from the notification's "Befejezés": show the page's confirmation dialog.
-            web.postDelayed(() -> web.evaluateJavascript("window.__mdsAskFinish&&window.__mdsAskFinish()", null), 300);
+            askFinish(0);
         } else if (Updater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
             updater.onInstallStatus(intent);
         } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
@@ -394,13 +409,14 @@ public class MainActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_BROWSABLE);
                 intent.setComponent(null);
                 intent.setSelector(null);
-                if (isGoodIdApp(intent)) loginReturn(true); // so GoodID can offer us for its return link
                 try {
                     startActivity(intent);
+                    if (isGoodIdApp(intent)) loginReturn(true); // so GoodID can offer us for its return link
                 } catch (ActivityNotFoundException e) {
                     String fallback = intent.getStringExtra("browser_fallback_url");
                     if (fallback != null) {
-                        handleUrl(Uri.parse(fallback), mainFrame);
+                        // No GoodID app on this phone: its web page (QR code) opens here instead.
+                        if (!handleUrl(Uri.parse(fallback), mainFrame)) web.loadUrl(fallback);
                     } else if (intent.getPackage() != null) {
                         openExternal(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + intent.getPackage())));
                     }
@@ -413,8 +429,7 @@ public class MainActivity extends Activity {
 
         // goodid://, market://, mailto:, tel: ... hand to the system
         Intent other = new Intent(Intent.ACTION_VIEW, uri);
-        if (isGoodIdApp(other)) loginReturn(true);
-        openExternal(other);
+        if (openExternal(other) && isGoodIdApp(other)) loginReturn(true);
         return true;
     }
 
@@ -460,16 +475,19 @@ public class MainActivity extends Activity {
         // No default browser (or we are it): let the user pick, without this app in the list.
         Intent chooser = Intent.createChooser(view, null);
         chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,
-            new android.content.ComponentName[]{new android.content.ComponentName(this, MainActivity.class)});
+            new android.content.ComponentName[]{new android.content.ComponentName(this, MainActivity.class),
+                new android.content.ComponentName(this, getPackageName() + ".LoginReturn")});
         openExternal(chooser);
     }
 
-    private void openExternal(Intent intent) {
+    private boolean openExternal(Intent intent) {
         try {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
+            return true;
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "no app for " + intent.getData());
+            return false;
         }
     }
 

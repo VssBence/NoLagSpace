@@ -24,6 +24,7 @@
     const KNOWN_RELEASES = ['5cb887dd49a794d514bfc844e6c40dcd35d82df2'];
     const ZONE_REFRESH_MS = 120000;     // change check while the app is visible
     const ZONE_RETRY_MS = 30000;        // retry after a failed check
+    const ZONE_MAX_FAILS = 3;           // then hand over to the original Firestore loading
     const ZONE_STALE_MS = 10 * 60000;   // older than this: red warning
     // Fields a pilot's map needs from a no-drone zone. Everything else (the multi-MB
     // `conflicts` / `messages` histories) is never downloaded.
@@ -186,6 +187,7 @@
               #mds-lite-panel .legal a{color:#555}
               #mds-lite-panel .doc{max-height:60vh;overflow:auto;margin-bottom:12px}
               #mds-lite-panel .doc p{margin:0 0 10px}
+              #mds-lite-panel input.mds-tick{width:20px;height:20px;margin:0;accent-color:#1b5e20;cursor:pointer;vertical-align:middle}
               #mds-lite-panel a.mds-link{text-decoration:underline;text-underline-offset:2px;cursor:pointer}
               #mds-lite-panel .patch{display:flex;gap:10px;margin-bottom:10px}
               #mds-lite-panel .patch .mark{font-weight:700;width:14px;flex:none}
@@ -259,14 +261,22 @@
                 ['Mentett adat', z.savedAt ? hhmm(z.savedAt) : 'nincs'],
                 ['Internet', navigator.onLine ? 'van' : el('span', { className: 'mds-bad', textContent: 'nincs' })],
             ];
-            if (state.patched) rows.push(['Befejezés megerősítése', el('a', {
-                href: '#', className: 'mds-link', textContent: confirmFinishOn() ? 'be' : 'ki',
-                title: 'Kérdezzen-e rá a MyDroneSpace Befejezés gombja, mielőtt lezárja a repülést',
-                onclick: (e) => { e.preventDefault(); localStorage.setItem(CONFIRM_KEY, confirmFinishOn() ? '0' : '1'); this.openPanel(); },
-            })]);
+            // On/off settings as tick boxes; the whole row (label included) toggles.
+            const tick = (key, on, title) => el('input', { type: 'checkbox', className: 'mds-tick', checked: on, title,
+                onchange: (e) => localStorage.setItem(key, e.currentTarget.checked ? '1' : '0') });
+            if (state.patched) rows.push(['Befejezés megerősítése', tick(CONFIRM_KEY, confirmFinishOn(),
+                'Kérdezzen-e rá, mielőtt a Befejezés gomb lezárja a repülést')]);
+            if (state.patched) rows.push(['Előző beállítások betöltése', tick(PREFILL_KEY, prefillOn(),
+                'Az új repülés az előző repülésed beállításaival induljon-e (hely és idő nélkül)')]);
             if (z.error) rows.push(['Hiba', el('span', { className: 'mds-bad', textContent: String(z.error).slice(0, 80) })]);
             if (!state.patched && state.missing.length) rows.push(['Eltérés', state.missing.join(', ')]);
-            const dl = el('dl'); for (const [k, v] of rows) dl.append(el('dt', { textContent: k }), el('dd', {}, v));
+            const dl = el('dl');
+            for (const [k, v] of rows) {
+                const dt = el('dt', { textContent: k });
+                // Tapping the label also toggles its tick box (bigger target on a phone).
+                if (v instanceof HTMLInputElement && v.type === 'checkbox') dt.onclick = () => v.click();
+                dl.append(dt, el('dd', {}, v));
+            }
             const buttons = el('div', { className: 'row' });
             if (state.patched && window.__mdsRest) buttons.append(el('button', { className: 'mds-btn', textContent: 'Zónák frissítése', onclick: () => { window.__mdsRest.refreshNow(); this.closePanel(); } }));
             if (a && a.checkUpdate) buttons.append(el('button', { className: 'mds-btn', textContent: 'Frissítés keresése', onclick: (ev) => {
@@ -485,7 +495,7 @@
             const shape = JSON.stringify({ where, order }).replace(/"(integerValue|doubleValue)":("[^"]*"|[-\d.e+]+)/g, '"$1":0');
             const cacheKey = 'ndz:' + hashStr(JSON.stringify({ shape, f: NDZ_FIELDS, projectId }));
 
-            let cancelled = false, fallback = null, timer = null, busy = false;
+            let cancelled = false, fallback = null, timer = null, busy = false, fails = 0;
             let current = null; // Map id -> { u: updateTime, z: zone }
             const t0 = performance.now();
             const zs = state.zones;
@@ -533,14 +543,18 @@
                         zs.changed = fetched.length + gone.length;
                         console.info(TAG, `zone check: ${remote.size} zones, ${fetched.length} changed/new, ${gone.length} removed`);
                     }
-                    zs.mode = 'fast'; zs.count = current.size; zs.checkedAt = Date.now(); zs.error = null;
+                    zs.mode = 'fast'; zs.count = current.size; zs.checkedAt = Date.now(); zs.error = null; fails = 0;
                     if (zs.changed || !zs.savedAt) { save(); zs.savedAt = Date.now(); }
                 } catch (e) {
                     console.warn(TAG, 'zone sync failed', e);
                     zs.error = e.message || String(e);
-                    if (!current) {
-                        // Nothing to show and no data: hand over to the original Firestore loading.
+                    // Offline is not our fault and the original code could not do better: just retry.
+                    if (navigator.onLine !== false) fails++;
+                    if (!current || fails >= ZONE_MAX_FAILS) {
+                        // No data, or the fast check keeps failing while online: never leave the zones
+                        // stale. Hand over to the original Firestore loading, which reloads them all.
                         zs.mode = 'original';
+                        if (timer) { clearInterval(timer); timer = null; }
                         fallback = original(args);
                     } else {
                         setTimeout(sync, ZONE_RETRY_MS);
@@ -708,6 +722,7 @@
         return { fiber: f, btn: node && node.stateNode.querySelector('button') };
     }
     let finishBypass = false;
+    window.__mdsFinishReady = () => !!officialFinishButton();
     window.__mdsAskFinish = function () {
         ui.ensure();
         const finish = () => {
@@ -731,6 +746,8 @@
     // Only the timing changes: "Befejezés" in our card presses the same official button.
     const CONFIRM_KEY = 'mdsLite.confirmFinish';
     const confirmFinishOn = () => localStorage.getItem(CONFIRM_KEY) !== '0';
+    const PREFILL_KEY = 'mdsLite.prefillLast';
+    const prefillOn = () => localStorage.getItem(PREFILL_KEY) !== '0';
     function guardOfficialFinish() {
         window.addEventListener('click', (e) => {
             if (finishBypass || !confirmFinishOn()) return;
@@ -778,6 +795,7 @@
     }
     // Called by the patched app with the fresh draft ({zone, ...}), the user's drones and the allowed categories.
     window.__mdsNewDraft = function (draft, drones, categories) {
+        if (!prefillOn()) return draft;
         try {
             let saved = null; try { saved = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) { /* ignore */ }
             const z0 = draft && draft.zone; if (!saved || !z0) return draft;
@@ -831,8 +849,7 @@
         for (const a of document.querySelectorAll('.MuiDrawer-paper a[href]')) {
             const li = a.closest('li, [role=button], .MuiListItem-root') || a;
             const href = a.getAttribute('href') || '';
-            const text = a.innerText.trim();
-            if (/\/gyik\b/i.test(href) && text) li.style.display = 'none';
+            if (/\/gyik\b/i.test(href)) li.style.display = 'none';
         }
     }
 
