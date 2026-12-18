@@ -1,0 +1,11 @@
+NoLagSpace (unofficial)
+
+An unofficial, non-commercial client-side fix for the MyDroneSpace web app. It is not affiliated with,
+endorsed by or connected to HungaroControl Zrt., R-SYS or the operators of MyDroneSpace.
+MyDroneSpace is operated by HungaroControl Zrt.; all names belong to their owners.
+
+This repository contains no code of the MyDroneSpace application except short excerpts in
+core/mds-core.js (the patch targets), used only to locate the fixes. The application itself is
+downloaded from the official server by the user's own device and is never redistributed here.
+
+The MIT licence in LICENSE covers only the original code of this repository.

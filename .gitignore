@@ -1,0 +1,10 @@
+# build outputs
+android/out/
+android/assets/
+dist/
+
+# never commit
+*.keystore
+*.jks
+uav.bundle.js
+*.map
