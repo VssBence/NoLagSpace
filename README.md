@@ -62,10 +62,17 @@ Nyisd meg Safariban ezt a linket:
 **https://raw.githubusercontent.com/VssBence/NoLagSpace/ios/ios/nolagspace-ios.user.js**
 (röviden: `is.gd/hBKo8B`)
 
-A Safari címsorában koppints a **puzzle** (vagy **aA**) ikonra, válaszd a **Userscripts**-et, majd a
-**Telepítés** (Install) gombot.
+A Safari címsorában koppints a **puzzle** (vagy **aA**) ikonra, és válaszd a **Userscripts**-et.
 
-<!-- 📷 KÉP 4: a Userscripts telepítő ablaka a NoLagSpace szkripttel. -->
+A Safari közben kétszer is megkérdezi, hozzáférhet-e a Userscripts az oldalhoz. Mindkétszer a
+**mindig** lehetőséget válaszd (nem az „egy napig”-ot):
+
+<p><img src="docs/img/ios/allow-1.jpg" width="200" alt="Engedélyezés mindig"> <img src="docs/img/ios/allow-2.jpg" width="200" alt="Engedélyezés mindig ezen a webhelyen"></p>
+
+Ezután a Userscripts ablakában megjelenik: **Userscript Installed**. Ha csak egy **Install** gomb
+látszik, koppints rá.
+
+<p><img src="docs/img/ios/script-installed.jpg" width="200" alt="Userscript Installed"></p>
 
 Csak ezt az egy szkriptet telepítsd. Az asztali gépre szánt NoLagSpace szkript iPhone-on nem kell,
 és összeakadna ezzel.
@@ -79,7 +86,7 @@ Nyisd meg **Safariban** a beállító oldalt:
 
 Egy „NoLagSpace iPhone-ra” oldal jön fel a zöld ikonnal.
 
-<!-- 📷 KÉP 5: a beállító oldal. -->
+<p><img src="docs/img/ios/setup-page.jpg" width="230" alt="A beállító oldal"></p>
 
 Itt:
 
@@ -88,7 +95,7 @@ Itt:
 3. A **Megnyitás webappként** kapcsolót kapcsold **ki**. Ez fontos, lásd lent.
 4. Koppints a **Hozzáadás** gombra.
 
-<!-- 📷 KÉP 6: a "Hozzáadás a kezdőképernyőhöz" ablak, KIKAPCSOLT webapp-kapcsolóval, NoLagSpace névvel és ikonnal. -->
+<p><img src="docs/img/ios/add-home.jpg" width="260" alt="Hozzáadás a kezdőképernyőhöz, a webapp-kapcsoló kikapcsolva"></p>
 
 ### 6. Első indítás
 
@@ -98,7 +105,7 @@ Koppints a kezdőképernyő **NoLagSpace** ikonjára.
 - Ha a Chrome (vagy más), az ikon abban nyílik meg, és egy **Indítás Safariban** gombot mutat. Koppints
   rá, és a NoLagSpace Safariban indul. A NoLagSpace csak Safariban tud futni, ezért kell ez az egy koppintás.
 
-<!-- 📷 KÉP 10: az "Indítás Safariban" gomb Chrome-ban. -->
+<p><img src="docs/img/ios/chrome-start.jpg" width="230" alt="Indítás Safariban gomb Chrome-ban"></p>
 
 Az első indításoknál a Safari többször is megkérdezi, hogy engedélyezed-e a Userscripts-et az
 `app.mydronespace.hu` oldalon. Ilyenkor a **Mindig engedélyezés ezen a webhelyen** lehetőséget válaszd.
@@ -113,7 +120,6 @@ Miért az ikonról? A NoLagSpace-nek a hivatalos oldal betöltése **előtt** ke
 késő, és az eredeti oldal fut. Az ikon pontosan így indítja. Ha a sima címet nyitod meg, a NoLagSpace
 nem fut (ezt egy sárga sáv jelzi). A részletek lent, a „Miért így?” résznél.
 
-<!-- 📷 KÉP 7: a kezdőképernyő a NoLagSpace ikonnal (más ikonok elmosva vagy levágva). -->
 
 ## Ha később újra be kell jelentkezned
 
