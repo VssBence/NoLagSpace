@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+  NoLagSpace iPhone-ra: beállító oldal és a kezdőképernyő ikonja (GitHub Pages).
+
+  Miért van ez az oldal: a NoLagSpace-nek a hivatalos oldalon belül, egy indító címen kell indulnia
+  (lásd ios/nolagspace-ios.user.js). Ha a kezdőképernyő ikonja közvetlenül oda mutatna, és az iPhone
+  alapértelmezett böngészője nem a Safari, az ikon Chrome-ban nyílna meg, ahol a szkript nem fut.
+  Ezért az ikon ide mutat:
+    - Safariban ez az oldal azonnal továbbvisz az indítóra;
+    - más böngészőben egy gombbal átadja a Safarinak (x-safari-https://). Egy másik appot a böngésző
+      csak koppintásra nyithat meg, ezért kell a gomb.
+  Az oldal nem gyűjt és nem küld semmilyen adatot; nincs rajta követőkód.
+-->
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoLagSpace</title>
+<meta name="apple-mobile-web-app-title" content="NoLagSpace">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+  body { font: 17px/1.5 -apple-system, system-ui, sans-serif; margin: 24px; color: #222; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  header img { width: 56px; height: 56px; border-radius: 13px; }
+  h1 { font-size: 22px; margin: 0; }
+  .unofficial { color: #a00; font-weight: 600; }
+  li { margin: 10px 0; }
+  .start { display: block; margin: 28px 0; padding: 16px; border-radius: 14px; background: #1b5e20; color: #fff;
+           font-weight: 700; font-size: 19px; text-align: center; text-decoration: none; }
+  .note { margin-top: 24px; padding: 12px 14px; background: #f3f3f3; border-radius: 10px; font-size: 15px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-180.png" alt="">
+  <div><h1>NoLagSpace iPhone-ra</h1><div class="unofficial">nem hivatalos alkalmazás</div></div>
+</header>
+
+<!-- Beállítás: a README 5. lépése ide visz (#beallitas). -->
+<section id="setup" hidden>
+  <p>Tedd ki a NoLagSpace ikonját a kezdőképernyőre:</p>
+  <ol>
+    <li>Koppints a <b>Megosztás</b> gombra.</li>
+    <li>Válaszd a <b>Hozzáadás a kezdőképernyőhöz</b> lehetőséget.</li>
+    <li>A <b>Megnyitás webappként</b> kapcsolót kapcsold <b>ki</b>. Bekapcsolva a Safari nem futtatja a szkriptet.</li>
+    <li>Koppints a <b>Hozzáadás</b> gombra.</li>
+  </ol>
+  <p>Ezután mindig a kezdőképernyő <b>NoLagSpace</b> ikonjáról indítsd.</p>
+</section>
+
+<!-- Indítás nem Safariból (pl. ha a Chrome az alapértelmezett böngésző). -->
+<section id="other" hidden>
+  <p>A NoLagSpace a Safariban fut. Koppints a gombra:</p>
+  <a class="start" id="start" href="#">Indítás Safariban</a>
+</section>
+
+<!-- Nem iPhone-on. -->
+<section id="notios" hidden>
+  <p>Ez az oldal az iPhone-os NoLagSpace-hez tartozik. Útmutató:
+    <a href="https://github.com/VssBence/NoLagSpace/tree/ios">github.com/VssBence/NoLagSpace/tree/ios</a></p>
+</section>
+
+<div class="note">A NoLagSpace a megszokott hivatalos oldalt tölti be, gyorsítva. A repülési kérelmeket ugyanúgy a
+hivatalos rendszer kapja meg; a légtér ellenőrzése továbbra is a pilóta feladata.</div>
+
+<script>
+  // The NoLagSpace launcher on the official site (see ios/nolagspace-ios.user.js).
+  var LAUNCHER = 'https://app.mydronespace.hu/assets/uav.bundle.js.LICENSE.txt#nolagspace';
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  var show = function (id) { document.getElementById(id).hidden = false; };
+
+  if (location.hash === '#beallitas') {
+    // Remove the #beallitas part, so the Home Screen icon opens the start (below), not this guide.
+    history.replaceState(null, '', location.pathname);
+    show('setup');
+  } else if (!ios) {
+    show('notios');
+  } else if (otherBrowser) {
+    document.getElementById('start').href = 'x-safari-' + LAUNCHER; // iOS opens x-safari-https:// links in Safari
+    show('other');
+  } else {
+    location.replace(LAUNCHER);
+  }
+</script>
+</body>
+</html>

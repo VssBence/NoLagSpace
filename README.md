@@ -1,89 +1,220 @@
-# NoLagSpace (nem hivatalos)
+# NoLagSpace iPhone-ra (nem hivatalos)
 
-Nálam telefonon a hivatalos drónbejelentő oldal sokszor nagyon lassú volt, ezért csináltam magamnak egy
-gyorsabb változatot, és megosztom azokkal, akik szabályosan szeretnének drónozni.
-
-**[Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk)**
-(Android 7 vagy újabb, iPhone-ra nincs). Telepítéskor az Android egyszer rákérdez az ismeretlen
-forrásra. Ha a Play Protect figyelmeztet, a „Telepítés mégis” gombbal mehetsz tovább. A frissítésekről
-az alkalmazás magától szól. Még korai béta.
-
-![A térkép a zónákkal, a NoLagSpace menü és a mért gyorsulás](docs/img/showcase.png)
+Ez a NoLagSpace iPhone-os változata. Ugyanazokkal a javításokkal tölti be a hivatalos drónbejelentő
+oldalt, mint az androidos alkalmazás: gyorsan jönnek a tiltott zónák, és nem fagy le Startnál és
+Befejezésnél. Egyszer kell beállítani, kb. 5 perc, utána egy ikonról indul a kezdőképernyőn.
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
 > jelented be. A NoLagSpace nem mondja meg, hol szabad repülni: a légteret neked kell ellenőrizned.
 
-## Nem akad
+Androidod van? Az [itt van](https://github.com/VssBence/NoLagSpace).
 
-| Egy telefonon mérve (2026. dec.) | Hivatalos oldal | NoLagSpace |
-|---|---|---|
-| Tiltott zónák | volt, hogy meg sem jelentek | kb. 3,5 mp |
-| Start után | kb. 85 mp fagyás | nincs akadás |
-| Befejezés után | kb. 51 mp fagyás | nincs akadás |
+<p><img src="docs/img/ios/map.jpg" width="260" alt="A térkép a tiltott zónákkal"> <img src="docs/img/ios/panel.jpg" width="260" alt="A NoLagSpace menü: 7/7 javítás bekapcsolva, 1039 zóna"></p>
 
-Az új repülés az előző beállításaiddal indul, és repülés közben értesítés mutatja, mennyi időd van még.
+## Mi kell hozzá
+
+- iPhone, Safarival (iOS 27-en teszteltem)
+- az ingyenes **Userscripts** app az App Store-ból
+- kb. 5 perc
+
+Fizetni semmit nem kell. Az App Store-hoz a szokásos Apple-fiókod elég, fizetős fejlesztői előfizetés nem kell.
+
+## Telepítés
+
+### 1. Userscripts telepítése
+
+Töltsd le az App Store-ból a **Userscripts** appot (fejlesztő: Justin Wasack). Ingyenes és nyílt forrású.
+
+[Userscripts az App Store-ban](https://apps.apple.com/app/userscripts/id1463298887)
+
+Az appot meg sem kell nyitnod, elég, ha fent van.
+
+<p><img src="docs/img/ios/appstore.jpg" width="260" alt="A Userscripts az App Store-ban"></p>
+
+### 2. A bővítmény bekapcsolása a Safariban
+
+**Beállítások → Appok → Safari → Bővítmények → Userscripts**, és kapcsold be a **Bővítmény
+engedélyezése** kapcsolót. (Régebbi iOS-en: Beállítások → Safari → Bővítmények.)
+
+<p><img src="docs/img/ios/apps.jpg" width="200" alt="Beállítások, Appok: Safari"> <img src="docs/img/ios/safari-settings.jpg" width="200" alt="Safari: Bővítmények"> <img src="docs/img/ios/extensions.jpg" width="200" alt="Bővítmények: Userscripts"> <img src="docs/img/ios/extension-page.jpg" width="200" alt="Userscripts: Bővítmény engedélyezése"></p>
+
+### 3. Belépés Safariban GoodID-vel (egyszer kell)
+
+Mielőtt a NoLagSpace-t telepíted, jelentkezz be egyszer Safariban a hivatalos oldalra. Utána a Safari
+megjegyzi a belépést, és a NoLagSpace már bejelentkezve indul.
+
+A buktató: a GoodID app a jóváhagyás után az iPhone **alapértelmezett böngészőjébe** dob vissza. Ha ez
+nálad a Chrome (vagy más böngésző), a belépés ott fejeződik be, és a Safari nem kapja meg. A GoodID
+saját böngészőbeállítása ezen **nem segít**, az iPhone fő beállításában kell átállítani.
+
+1. **Beállítások → Appok → Alapértelmezett appok → Böngésző app → Safari**
+2. Nyisd meg Safariban az **https://app.mydronespace.hu** oldalt, és jelentkezz be GoodID-vel.
+3. Ha bent vagy, az alapértelmezett böngészőt **visszaállíthatod** a régire. A belépés megmarad.
+
+Ha nálad eleve a Safari az alapértelmezett böngésző, csak jelentkezz be.
+
+<p><img src="docs/img/ios/default-apps.jpg" width="260" alt="Alapértelmezett appok: Böngészőapp"> <img src="docs/img/ios/default-browser.jpg" width="260" alt="Itt válaszd a Safarit"></p>
+
+### 4. A NoLagSpace szkript telepítése
+
+Nyisd meg Safariban ezt a linket:
+
+**https://raw.githubusercontent.com/VssBence/NoLagSpace/ios/ios/nolagspace-ios.user.js**
+(röviden: `is.gd/hBKo8B`)
+
+A Safari címsorában koppints a **puzzle** (vagy **aA**) ikonra, válaszd a **Userscripts**-et, majd a
+**Telepítés** (Install) gombot.
+
+<!-- 📷 KÉP 4: a Userscripts telepítő ablaka a NoLagSpace szkripttel. -->
+
+Csak ezt az egy szkriptet telepítsd. Az asztali gépre szánt NoLagSpace szkript iPhone-on nem kell,
+és összeakadna ezzel.
+
+### 5. Ikon a kezdőképernyőre
+
+Nyisd meg **Safariban** a beállító oldalt:
+
+**https://vssbence.github.io/NoLagSpace/ios/#beallitas**
+(röviden: `is.gd/b6930Y`)
+
+Egy „NoLagSpace iPhone-ra” oldal jön fel a zöld ikonnal.
+
+<!-- 📷 KÉP 5: a beállító oldal. -->
+
+Itt:
+
+1. Koppints a **Megosztás** gombra.
+2. Válaszd a **Hozzáadás a kezdőképernyőhöz** lehetőséget.
+3. A **Megnyitás webappként** kapcsolót kapcsold **ki**. Ez fontos, lásd lent.
+4. Koppints a **Hozzáadás** gombra.
+
+<!-- 📷 KÉP 6: a "Hozzáadás a kezdőképernyőhöz" ablak, KIKAPCSOLT webapp-kapcsolóval, NoLagSpace névvel és ikonnal. -->
+
+### 6. Első indítás
+
+Koppints a kezdőképernyő **NoLagSpace** ikonjára.
+
+- Ha a Safari az alapértelmezett böngésződ, a NoLagSpace egyből elindul.
+- Ha a Chrome (vagy más), az ikon abban nyílik meg, és egy **Indítás Safariban** gombot mutat. Koppints
+  rá, és a NoLagSpace Safariban indul. A NoLagSpace csak Safariban tud futni, ezért kell ez az egy koppintás.
+
+<!-- 📷 KÉP 10: az "Indítás Safariban" gomb Chrome-ban. -->
+
+Az első indításoknál a Safari többször is megkérdezi, hogy engedélyezed-e a Userscripts-et az
+`app.mydronespace.hu` oldalon. Ilyenkor a **Mindig engedélyezés ezen a webhelyen** lehetőséget válaszd.
+Ha csak egy napra engedélyezed, másnaptól az ikon csak egy szöveget fog mutatni.
+
+### 7. Kész
+
+Mostantól a kezdőképernyő **NoLagSpace** ikonjáról indítsd. A megszokott oldal jön be, de gyorsabban,
+és a sarokban ott a NoLagSpace jelvény.
+
+Miért az ikonról? A NoLagSpace-nek a hivatalos oldal betöltése **előtt** kell elindulnia, különben már
+késő, és az eredeti oldal fut. Az ikon pontosan így indítja. Ha a sima címet nyitod meg, a NoLagSpace
+nem fut (ezt egy sárga sáv jelzi). A részletek lent, a „Miért így?” résznél.
+
+<!-- 📷 KÉP 7: a kezdőképernyő a NoLagSpace ikonnal (más ikonok elmosva vagy levágva). -->
+
+## Ha később újra be kell jelentkezned
+
+Ha kijelentkezel, vagy a Safari elfelejti a belépést, csináld meg újra a 3. lépést (alapértelmezett
+böngésző Safarira, belépés, visszaállítás). A belépés után a NoLagSpace magától visszaáll.
+
+## Ha valami nem megy
+
+**Csak egy hosszú szöveget látok (licencfájl).**
+A kezdőképernyő ikonja webappként nyílik. Ilyenkor az iOS nem futtatja a Safari-bővítményeket. Töröld
+az ikont, és add hozzá újra az 5. lépés szerint, kikapcsolt **Megnyitás webappként** kapcsolóval.
+Ugyanezt látod akkor is, ha a Userscripts ki van kapcsolva (2. lépés), vagy ha az `app.mydronespace.hu`
+engedélye lejárt: koppints a puzzle (vagy aA) ikonra, majd a Userscripts-re, és engedélyezd újra,
+ezúttal a **Mindig** lehetőséggel.
+
+**„Helymeghatározás sikertelen”.**
+Az iPhone nem ad helyet a weboldalaknak. **Beállítások → Adatvédelem és biztonság → Helymeghatározás →
+Safari webhelyek** → „Az app használata közben”.
+
+<p><img src="docs/img/ios/location.jpg" width="260" alt="Safari-webhelyek: Az app használata közben"></p>
+
+**Sárga sáv: „A NoLagSpace nem fut ezen az oldalon”.**
+A sima cím van megnyitva, ott a hivatalos oldal fut, javítások nélkül. Ez történik akkor is, ha
+lehúzással vagy a frissítés gombbal újratöltöd az oldalt. Koppints a **Megnyitás NoLagSpace-szel**
+gombra, vagy indítsd a kezdőképernyő ikonjáról.
+
+**Sárga sáv: „A NoLagSpace most nem tudott elindulni”.**
+Az indítás nem sikerült (például nem volt net), ezért az eredeti oldal jött be. Ugyanúgy használhatod,
+később indítsd újra az ikonról.
+
+**Piros sáv: a javítások kikapcsolva.**
+A hivatalos oldal frissült, és a javítások nem illenek rá. Ilyenkor az eredeti oldal fut változtatás
+nélkül, ugyanúgy használhatod. Amint lehet, kiadok egy frissítést.
+
+**Sárga sáv: „ezt a verziót még nem teszteltük”.**
+A hivatalos oldal frissült, a javítások illeszkednek, de még nem próbáltam ki. Általában rendben van.
+
+## Frissítés és eltávolítás
+
+A Userscripts magától frissíti a szkriptet: időnként megnézi a GitHubon, van-e újabb változat. Ezen
+kívül a NoLagSpace semmilyen kérést nem küld a hivatalos oldalon kívülre. Kézzel: Userscripts app → a
+NoLagSpace mellett frissítés.
+
+Eltávolítás: töröld a szkriptet a Userscripts appban, és a kezdőképernyő ikonját. Ha már semmire nem
+kell, a Userscripts appot is.
+
+## Miért így?
+
+Az androidos változat egy rendes alkalmazás. iPhone-ra ugyanezt nem tudtam megcsinálni, és ennek okai vannak:
+
+- **Miért nem App Store-app?** Egy iPhone-app terjesztéséhez (App Store vagy TestFlight) évi 99 dolláros
+  Apple fejlesztői előfizetés kell. Ezt nem akartam, és egy nem hivatalos app valószínűleg át sem menne az
+  Apple ellenőrzésén. A céges „megbízható fejlesztő” telepítés csak egy cég saját dolgozóinak engedélyezett.
+- **Miért nem elég egy weboldal?** Egy másik címen futó oldal nem nyúlhat bele a hivatalos oldalba
+  (a böngésző nem engedi), és a GoodID-belépés is csak a hivatalos címre tér vissza.
+- **Miért a Userscripts?** Egy Safari-bővítmény a hivatalos oldalon belül tud futni. A Userscripts ingyenes,
+  nyílt forrású, és az App Store-ban van.
+- **Miért egy furcsa licencfájl-cím az ikon mögött?** A javításoknak a hivatalos alkalmazás *előtt* kell
+  elindulniuk, de a Safari a bővítményeket csak az oldal betöltése után indítja, amikor már késő. Ezért
+  az ikon a hivatalos oldal egy sima szövegfájlját nyitja meg, ahol nem fut semmi. Onnan a NoLagSpace
+  betölti a megszokott oldalt, és a hivatalos alkalmazást már a javításokkal indítja. Mindez az
+  `app.mydronespace.hu`-n marad.
+- **Miért mutat az ikon egy GitHubos oldalra?** Ha az ikon közvetlenül az indítóra mutatna, és az
+  alapértelmezett böngésződ a Chrome, az ikon Chrome-ban nyílna meg, ahol a NoLagSpace nem fut. A kis
+  GitHubos oldal Safariban egyből továbbvisz, más böngészőből pedig egy gombbal átadja a Safarinak. Gomb
+  azért kell, mert a böngésző csak koppintásra nyithat meg egy másik appot. Ez az oldal adja a saját ikont
+  és nevet is (nem a hivatalos logót).
+- **Miért kell kikapcsolni a webapp-kapcsolót?** Webappként az iOS nem futtatja a Safari-bővítményeket.
+
+Ami iPhone-on nincs meg az androidoshoz képest: a repülés közbeni értesítés a „Befejezés” gombbal, a
+betöltőképernyő és az alkalmazáson belüli frissítés.
 
 ## Biztonságos?
 
-Ugyanazt a hivatalos oldalt tölti be, csak gyorsabban.
-
-- Belépési adatot nem ment el és nem küld sehova. Nincs saját szerver, követés vagy reklám, frissítést
-  csak a GitHubon keres.
+- Belépési adatot nem ment el és nem küld sehova. Nincs saját szerver, követés vagy reklám.
+- Az ikon a GitHubon lévő kis oldalt nyitja meg (`vssbence.github.io`), így a GitHub látja, hogy az oldalt
+  megnyitották, mint bármely weboldalnál. Adatot nem kap, követőkód nincs rajta.
 - Amit beküldesz, azt a hivatalos alkalmazás küldi el, változtatás nélkül.
 - Zónát soha nem rejt el.
 - Ha a hivatalos oldal megváltozik, minden javítást kikapcsol, és az eredeti fut tovább.
-- A kód nyílt, bárki megnézheti.
-
-Belépés a telefonon: a GoodID-ben jóváhagyod, aztán a listából a NoLagSpace-t választod.
-
-![Belépés három lépésben: koppints a belépésre, hagyd jóvá a GoodID-ben, majd válaszd a NoLagSpace-t](docs/img/login-steps.png)
+- **A kód olvasható:** amit telepítesz, az pontosan ez a fájl:
+  [`ios/nolagspace-ios.user.js`](ios/nolagspace-ios.user.js). Az elején leírja, mit csinál, utána jön az
+  indító, majd ugyanaz a kód, ami az androidos alkalmazásban fut.
 
 ## Felelősség
 
 Úgy adom, ahogy van, garancia nélkül. A repülés előtti ellenőrzés a pilóta felelőssége (EU 2019/947).
 Ha bizonytalan vagy, használd a hivatalos alkalmazást. A MyDroneSpace-t a HungaroControl Zrt. üzemelteti,
-a nevek a tulajdonosaikéi. A tárolóban a hivatalos kódból csak rövid részletek vannak, amelyek a javítások
-helyét jelölik. A saját kód MIT licencű (`LICENSE`, `NOTICE`).
+a nevek a tulajdonosaikéi. A saját kód MIT licencű (`LICENSE`, `NOTICE`).
 
 <details>
 <summary>Fejlesztőknek</summary>
 
-### Hogyan működik
-
-Az Android-alkalmazás egy WebView, ami a hivatalos oldalt tölti be. Amikor az oldal a saját
-`uav.bundle.js` fájlját kérné, az alkalmazás elé teszi a `core/mds-core.js`-t. Ez letölti az eredeti
-bundle-t a hivatalos szerverről, kis szöveges cseréket (patch-eket) hajt végre rajta, és úgy futtatja.
-Az asztali userscript ugyanezt a kódot használja.
-
-- **Mindent vagy semmit:** minden patch pontos szövegre illeszt, ellenőrzött darabszámmal. Ha egy is
-  nem illeszkedik (a hivatalos oldal frissült), egyik sem kerül be, az eredeti fut, és piros sáv jelzi.
-  Ismeretlen, de illeszkedő változatnál sárga sáv jelez.
-- **Zónák:** a tiltott zónákat a Firestore REST `runQuery`-vel kéri le, mezőszűréssel (field mask),
-  így kimarad a több MB-os ütközés- és üzenetelőzmény. Ha ez az első betöltésnél hibát ad, a hivatalos
-  Firestore-kód tölt helyette. A változásokat kétpercenként nézi, a mentett másolat a telefonon marad.
-- **Beküldés:** a beküldött adatot nem írja át, minden a hivatalos gombokon és kéréseken megy. Egyetlen
-  dolgot tesz: az új repülés űrlapját előre kitölti az előző beállításokkal (hely és idő nélkül), amit
-  beküldés előtt látsz és átírhatsz. A többi javítás a betöltést, a renderelést és az időzítési hibákat célozza.
-- **Belépés:** a GoodID visszatérő linkjéhez egy `activity-alias` csak a belépés idejére (legfeljebb
-  5 percre) kapcsol be böngészőként. Minden más link a rendes böngészőben nyílik.
-- **Frissítés:** az alkalmazás a `releases/latest/download/latest.json`-t nézi, az APK SHA-256
-  összegét ellenőrzi, és az Android saját telepítőjének adja át.
-- **Engedélyek:** helymeghatározás (csak a hivatalos oldalnak, előtérben), értesítés, csomagtelepítés.
-
-### Fordítás
-
-- Android: `bash android/build.sh` (Android SDK és JDK kell, Gradle nem). Kiadás: `RELEASE=1`, ez
-  kikapcsolja a WebView-hibakeresést, és elkészíti a `latest.json`-t.
-- Asztali: `node userscript/build.mjs`, majd a `dist/nolagspace.user.js` mehet Tampermonkeyba.
-
-### Ha frissül a hivatalos oldal
-
-Töltsd le az új bundle-t, nézd meg, hogy minden patch célpontja megvan-e a várt darabszámmal, teszteld
-telefonon (zónák, Start, Befejezés), aztán add hozzá az új kiadás azonosítóját a `KNOWN_RELEASES`-hez.
-Az R-SYS bundle-jét és a forrástérképét soha ne tedd a tárolóba.
+- A szkript a `node userscript/build.mjs` paranccsal készül: `userscript/ios-loader.js` (indító, sárga sáv,
+  belépés utáni visszatérés) + `core/mds-core.js`.
+- A kezdőképernyő oldala és az ikon a `docs/ios/` mappában van (GitHub Pages, az `ios` ág `docs` mappájából).
+- Az indító a `/` oldalt kéri le, a `<script src="/assets/uav.bundle.js…" defer>` helyére a
+  `__mdsBoot(url)` hívást teszi, és `document.write`-tal kiírja az oldalt. A core innen ugyanúgy dolgozik,
+  mint Androidon (mindent vagy semmit patch-ek, REST zónabetöltés).
+- Az `@updateURL` az `ios` ágon lévő fájlra mutat. A Userscripts akkor frissít, ha nő az `@version`:
+  ez a core verziója, plusz egy iPhone-os alverzió (`IOS_REVISION` a `build.mjs`-ben), amit minden
+  iPhone-os kiadásnál növelni kell.
 
 </details>
-
----
-
-U.i.: ha a hivatalos alkalmazás csapata erre jár: szívesen segítek, akár fel is vehettek.
