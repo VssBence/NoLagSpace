@@ -87,7 +87,8 @@ Nyisd meg **Safariban** a beállító oldalt:
 Egy „NoLagSpace iPhone-ra” oldal jön fel a zöld ikonnal.
 
 Ha a linket a Facebookban vagy a Messengerben nyitottad meg, az oldal szól, hogy nyisd meg Safariban:
-koppints a **•••** gombra, majd a **Megnyitás Safariban** lehetőségre.
+koppints a **Megnyitás Safariban** gombra. (Az app saját menüjében a „Megnyitás külső böngészőben” az
+alapértelmezett böngészőt nyitja meg, ami lehet a Chrome is, ezért a gombot használd.)
 
 <p><img src="docs/img/ios/setup-page.jpg" width="230" alt="A beállító oldal"></p>
 
