@@ -173,9 +173,11 @@ A hivatalos oldal frissült, a javítások illeszkednek, de még nem próbáltam
 
 ## Frissítés és eltávolítás
 
-A Userscripts magától frissíti a szkriptet: időnként megnézi a GitHubon, van-e újabb változat. Ezen
-kívül a NoLagSpace semmilyen kérést nem küld a hivatalos oldalon kívülre. Kézzel: Userscripts app → a
-NoLagSpace mellett frissítés.
+**Automatikus frissítés nincs.** Új verzió csak akkor kerül fel, ha te magad frissíted: a Safariban
+nyisd meg a Userscripts menüt (puzzle vagy aA ikon → **Userscripts**), és ott koppints a frissítésre.
+A Userscripts ilyenkor a GitHubról tölti le az új verziót. Előtte megnézheted, mi változott: minden
+verzió nyilvános itt a GitHubon. Ezen kívül a NoLagSpace semmilyen kérést nem küld a hivatalos
+oldalon kívülre.
 
 Eltávolítás: töröld a szkriptet a Userscripts appban, és a Főképernyő ikonját. Ha már semmire nem
 kell, a Userscripts appot is.
