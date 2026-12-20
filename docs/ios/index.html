@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  NoLagSpace iPhone-ra: beállító oldal és a kezdőképernyő ikonja (GitHub Pages).
+  NoLagSpace iPhone-ra: beállító oldal és a Főképernyő ikonja (GitHub Pages).
 
   Miért van ez az oldal: a NoLagSpace-nek a hivatalos oldalon belül, egy indító címen kell indulnia
   (lásd ios/nolagspace-ios.user.js). Ha a kezdőképernyő ikonja közvetlenül oda mutatna, és az iPhone
@@ -40,20 +40,28 @@
 
 <!-- Beállítás: a README 5. lépése ide visz (#beallitas). -->
 <section id="setup" hidden>
-  <p>Tedd ki a NoLagSpace ikonját a kezdőképernyőre:</p>
+  <p>Tedd ki a NoLagSpace ikonját a Főképernyőre:</p>
   <ol>
     <li>Koppints a <b>Megosztás</b> gombra.</li>
-    <li>Válaszd a <b>Hozzáadás a kezdőképernyőhöz</b> lehetőséget.</li>
+    <li>Válaszd a <b>Főképernyőhöz adás</b> lehetőséget (ha nem látod, görgess lejjebb a menüben).</li>
     <li>A <b>Megnyitás webappként</b> kapcsolót kapcsold <b>ki</b>. Bekapcsolva a Safari nem futtatja a szkriptet.</li>
     <li>Koppints a <b>Hozzáadás</b> gombra.</li>
   </ol>
-  <p>Ezután mindig a kezdőképernyő <b>NoLagSpace</b> ikonjáról indítsd.</p>
+  <p>Ezután mindig a Főképernyő <b>NoLagSpace</b> ikonjáról indítsd.</p>
 </section>
 
 <!-- Indítás nem Safariból (pl. ha a Chrome az alapértelmezett böngésző). -->
 <section id="other" hidden>
   <p>A NoLagSpace a Safariban fut. Koppints a gombra:</p>
   <a class="start" id="start" href="#">Indítás Safariban</a>
+</section>
+
+<!-- Facebook, Messenger, Instagram stb. beépített böngészője: ott nem fut a Safari-bővítmény. -->
+<section id="inapp" hidden>
+  <p>Ezt az oldalt egy app (például a Facebook) saját böngészője nyitotta meg, ott a NoLagSpace nem fut.
+    Nyisd meg Safariban: koppints a <b>•••</b> (vagy megosztás) gombra, és válaszd a
+    <b>Megnyitás Safariban</b> lehetőséget.</p>
+  <a class="start" id="inapp-start" href="#">Megnyitás Safariban</a>
 </section>
 
 <!-- Nem iPhone-on. -->
@@ -70,10 +78,16 @@ hivatalos rendszer kapja meg; a légtér ellenőrzése továbbra is a pilóta fe
   var LAUNCHER = 'https://app.mydronespace.hu/assets/uav.bundle.js.LICENSE.txt#nolagspace';
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Ddg\//.test(ua);
+  // Apps that open links in their own browser (Facebook, Messenger, Instagram, LinkedIn, TikTok...).
+  var inApp = /FBAN|FBAV|FBIOS|Instagram|Messenger|LinkedInApp|musical_ly|BytedanceWebview|Line\//.test(ua);
   var show = function (id) { document.getElementById(id).hidden = false; };
 
-  if (location.hash === '#beallitas') {
+  if (ios && inApp) {
+    // The setup and the start both need real Safari. The button may or may not work inside the app.
+    document.getElementById('inapp-start').href = 'x-safari-' + location.href.split('#')[0] + location.hash;
+    show('inapp');
+  } else if (location.hash === '#beallitas') {
     // Remove the #beallitas part, so the Home Screen icon opens the start (below), not this guide.
     history.replaceState(null, '', location.pathname);
     show('setup');

@@ -857,8 +857,8 @@
     const DOCS = {
         'Adatkezelés': [
             'A NoLagSpace nem gyűjt rólad adatot. Nincs saját szervere, nincs benne statisztika, reklám vagy követés.',
-            'A telefonodon tárol: a zónák mentett másolatát (hogy indításkor azonnal megjelenjenek), az utolsó repülésed beállításait (drón, kategória, cél, biztosítás, időtartam, magasság, sugár), és azt, mikor kereste utoljára a frissítést. Mindez törlődik, ha az alkalmazás adatait törlöd vagy eltávolítod az alkalmazást.',
-            'A NoLagSpace ugyanazokkal a szerverekkel kommunikál, mint az eredeti alkalmazás, a te bejelentkezéseddel: a MyDroneSpace rendszereivel és a Google Firestore-ral (Google Firebase), ahol a zónák vannak. A zónákat a NoLagSpace is közvetlenül a Google szervereiről kéri le, ugyanúgy, ahogy az eredeti alkalmazás. Frissítés kereséséhez letölt egy kis fájlt a GitHubról; ilyenkor a GitHub az IP-címedet látja, mást nem.',
+            'A telefonodon tárol: a zónák mentett másolatát (hogy indításkor azonnal megjelenjenek), az utolsó repülésed beállításait (drón, kategória, cél, biztosítás, időtartam, magasság, sugár), és azt, mikor kereste utoljára a frissítést. Mindez törlődik, ha az alkalmazás adatait törlöd vagy eltávolítod az alkalmazást (iPhone-on: ha a Safariban törlöd a webhely adatait).',
+            'A NoLagSpace ugyanazokkal a szerverekkel kommunikál, mint az eredeti alkalmazás, a te bejelentkezéseddel: a MyDroneSpace rendszereivel és a Google Firestore-ral (Google Firebase), ahol a zónák vannak. A zónákat a NoLagSpace is közvetlenül a Google szervereiről kéri le, ugyanúgy, ahogy az eredeti alkalmazás. Frissítés kereséséhez letölt egy kis fájlt a GitHubról (iPhone-on ezt a Userscripts bővítmény teszi); ilyenkor a GitHub az IP-címedet látja, mást nem.',
             'A zónák mentett másolata a hivatalos adatot tartalmazza, ahogy a térkép is mutatja, beleértve a zónákhoz megadott elérhetőségeket és a létrehozók azonosítóit. Az utolsó repülésed beállításait a hivatalos oldal saját tárhelyén (localStorage) tárolja, így ezt az oldal is látja.',
             'Amit a MyDroneSpace-nek elküldesz (bejelentkezés, repülések), arra a MyDroneSpace saját adatkezelési tájékoztatója vonatkozik:',
             ['A MyDroneSpace adatkezelési tájékoztatója', OFFICIAL_PRIVACY],
@@ -987,6 +987,7 @@
         const abs = (u) => { try { return new URL(u, location.href).href; } catch (e) { return ''; } };
         const begin = (u) => { if (!isServer(abs(u))) return null; const id = ++seq; pending.set(id, Date.now()); setTimeout(check, SLOW_SERVER_MS + 50); return id; };
         const end = (id) => { if (id !== null) { pending.delete(id); check(); } };
+        window.__mdsPendingRequests = () => pending.size; // iPhone: an old tab waits for these before it retires
         const X = XMLHttpRequest.prototype; const open = X.open; const send = X.send;
         X.open = function (m, u) { this.__mdsUrl = String(u); return open.apply(this, arguments); };
         X.send = function () {

@@ -53,9 +53,10 @@
             // The last statement marks the page, so the watchdog below knows the script ran.
             const close = '</' + 'script>';
             html = html.replace(appScript, () => '<script>(' + nolagspacePage + ')();\n' +
-                '(' + lockPageZoom + ')();\n' +
-                '(' + retireOnNewerTab + ')(' + JSON.stringify(LAUNCH_PATH + '#nolagspace-inactive') + ');\n' +
                 'window.__mdsBoot(' + JSON.stringify(appUrl) + ');\n' +
+                // Extras after the boot, each on its own: a failure in one must never stop the app.
+                'try { (' + lockPageZoom + ')(); } catch (e) { console.error(e); }\n' +
+                'try { (' + retireOnNewerTab + ')(' + JSON.stringify(LAUNCH_PATH + '#nolagspace-inactive') + '); } catch (e) { console.error(e); }\n' +
                 'document.documentElement.setAttribute("data-nolagspace", "started");' + close);
 
             history.replaceState(null, '', '/'); // the app expects to run at the site root
@@ -65,9 +66,19 @@
 
             // Watchdog: if our script was blocked or broken (a changed page, a stricter browser rule), do not
             // leave a blank page: open the original app and say so in the bar.
-            setTimeout(() => {
-                if (document.documentElement.getAttribute('data-nolagspace') !== 'started') fail('the page script did not run');
-            }, 4000);
+            // It waits while the page is still loading: the official page loads two stylesheets before our
+            // script, and on a weak mobile signal they can take longer than a few seconds. Only once the page
+            // has finished parsing without our mark (or after 30 s at most) does it give up.
+            const startedAt = Date.now();
+            const watch = setInterval(() => {
+                const started = document.documentElement.getAttribute('data-nolagspace') === 'started';
+                const parsed = document.readyState !== 'loading';
+                if (started) clearInterval(watch);
+                else if ((parsed && Date.now() - startedAt > 2000) || Date.now() - startedAt > 30000) {
+                    clearInterval(watch);
+                    fail('the page script did not run');
+                }
+            }, 500);
         } catch (e) {
             fail(e);
         }
@@ -90,22 +101,29 @@
     // tabs it did not open. So when a newer NoLagSpace starts, older NoLagSpace tabs stop their copy of the app
     // and show a light "this tab is no longer active" page: no outdated app keeps running in the background
     // (an old tab once made a flight request fail), and less battery and memory are used.
-    // BroadcastChannel reaches tabs that are awake; a sleeping tab checks the latest start when shown again.
+    // Each start stores its start time; an older tab retires only when it is shown again, never while it is
+    // in the background, so a request it already sent (Start, Finish) can complete undisturbed. It also waits
+    // while such a request is still running. Only a strictly newer start retires a tab, so two quick taps
+    // cannot retire each other.
     function retireOnNewerTab(inactiveUrl) {
-        const me = Date.now() + '-' + Math.random().toString(36).slice(2);
-        const retire = () => location.replace(inactiveUrl); // a new page: the old app stops completely
-        try { localStorage.setItem('nolagspace-latest-tab', me); } catch (e) { /* private mode */ }
-        if ('BroadcastChannel' in window) {
-            const channel = new BroadcastChannel('nolagspace-tabs');
-            channel.onmessage = (e) => { if (e.data && e.data.newTab && e.data.newTab !== me) retire(); };
-            channel.postMessage({ newTab: me });
+        const KEY = 'nolagspace-latest-tab';
+        const me = { t: Date.now(), r: Math.random() };
+        const newer = (a, b) => a.t > b.t || (a.t === b.t && a.r > b.r);
+        const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+        const latest = read();
+        if (!latest || !latest.t || newer(me, latest)) {
+            try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) { /* storage off: tabs do not retire */ }
         }
-        document.addEventListener('visibilitychange', () => {
+        const busy = () => typeof window.__mdsPendingRequests === 'function' && window.__mdsPendingRequests() > 0;
+        const check = () => {
             if (document.visibilityState !== 'visible') return;
-            let latest = me;
-            try { latest = localStorage.getItem('nolagspace-latest-tab') || me; } catch (e) { /* private mode */ }
-            if (latest !== me) retire();
-        });
+            const l = read();
+            if (!l || !l.t || !newer(l, me)) return;
+            if (busy()) { setTimeout(check, 1000); return; }
+            location.replace(inactiveUrl); // a new page: the old app stops completely
+        };
+        document.addEventListener('visibilitychange', check);
+        window.addEventListener('pageshow', check); // a tab restored from the back/forward cache
     }
 
     function fail(reason) {

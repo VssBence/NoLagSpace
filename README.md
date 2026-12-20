@@ -2,7 +2,7 @@
 
 Ez a NoLagSpace iPhone-os változata. Ugyanazokkal a javításokkal tölti be a hivatalos drónbejelentő
 oldalt, mint az androidos alkalmazás: gyorsan jönnek a tiltott zónák, és nem fagy le Startnál és
-Befejezésnél. Egyszer kell beállítani, kb. 5 perc, utána egy ikonról indul a kezdőképernyőn.
+Befejezésnél. Egyszer kell beállítani, kb. 5 perc, utána egy ikonról indul a Főképernyőn.
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
 > jelented be. A NoLagSpace nem mondja meg, hol szabad repülni: a légteret neked kell ellenőrizned.
@@ -77,7 +77,7 @@ látszik, koppints rá.
 Csak ezt az egy szkriptet telepítsd. Az asztali gépre szánt NoLagSpace szkript iPhone-on nem kell,
 és összeakadna ezzel.
 
-### 5. Ikon a kezdőképernyőre
+### 5. Ikon a Főképernyőre
 
 Nyisd meg **Safariban** a beállító oldalt:
 
@@ -86,20 +86,23 @@ Nyisd meg **Safariban** a beállító oldalt:
 
 Egy „NoLagSpace iPhone-ra” oldal jön fel a zöld ikonnal.
 
+Ha a linket a Facebookban vagy a Messengerben nyitottad meg, az oldal szól, hogy nyisd meg Safariban:
+koppints a **•••** gombra, majd a **Megnyitás Safariban** lehetőségre.
+
 <p><img src="docs/img/ios/setup-page.jpg" width="230" alt="A beállító oldal"></p>
 
 Itt:
 
 1. Koppints a **Megosztás** gombra.
-2. Válaszd a **Hozzáadás a kezdőképernyőhöz** lehetőséget.
+2. Válaszd a **Főképernyőhöz adás** lehetőséget (ha nem látod, görgess lejjebb a menüben).
 3. A **Megnyitás webappként** kapcsolót kapcsold **ki**. Ez fontos, lásd lent.
 4. Koppints a **Hozzáadás** gombra.
 
-<p><img src="docs/img/ios/add-home.jpg" width="260" alt="Hozzáadás a kezdőképernyőhöz, a webapp-kapcsoló kikapcsolva"></p>
+<p><img src="docs/img/ios/add-home.jpg" width="260" alt="Főképernyőhöz adás, a webapp-kapcsoló kikapcsolva"></p>
 
 ### 6. Első indítás
 
-Koppints a kezdőképernyő **NoLagSpace** ikonjára.
+Koppints a Főképernyő **NoLagSpace** ikonjára.
 
 - Ha a Safari az alapértelmezett böngésződ, a NoLagSpace egyből elindul.
 - Ha a Chrome (vagy más), az ikon abban nyílik meg, és egy **Indítás Safariban** gombot mutat. Koppints
@@ -113,7 +116,7 @@ Ha csak egy napra engedélyezed, másnaptól az ikon csak egy szöveget fog muta
 
 ### 7. Kész
 
-Mostantól a kezdőképernyő **NoLagSpace** ikonjáról indítsd. A megszokott oldal jön be, de gyorsabban,
+Mostantól a Főképernyő **NoLagSpace** ikonjáról indítsd. A megszokott oldal jön be, de gyorsabban,
 és a sarokban ott a NoLagSpace jelvény.
 
 Miért az ikonról? A NoLagSpace-nek a hivatalos oldal betöltése **előtt** kell elindulnia, különben már
@@ -129,15 +132,20 @@ böngésző Safarira, belépés, visszaállítás). A belépés után a NoLagSpa
 ## Ha valami nem megy
 
 **Csak egy hosszú szöveget látok (licencfájl).**
-A kezdőképernyő ikonja webappként nyílik. Ilyenkor az iOS nem futtatja a Safari-bővítményeket. Töröld
+A Főképernyő ikonja webappként nyílik. Ilyenkor az iOS nem futtatja a Safari-bővítményeket. Töröld
 az ikont, és add hozzá újra az 5. lépés szerint, kikapcsolt **Megnyitás webappként** kapcsolóval.
 Ugyanezt látod akkor is, ha a Userscripts ki van kapcsolva (2. lépés), vagy ha az `app.mydronespace.hu`
 engedélye lejárt: koppints a puzzle (vagy aA) ikonra, majd a Userscripts-re, és engedélyezd újra,
-ezúttal a **Mindig** lehetőséggel.
+ezúttal a **Mindig** lehetőséggel. A NoLagSpace csak a Safariban fut: más böngészőben (például
+Brave) ugyanez a szöveg jelenik meg.
+
+**Privát lapon újra be kell lépnem.**
+A Safari a privát lapokat elkülöníti, ott a belépés nem marad meg. Használd a NoLagSpace-t sima lapon.
 
 **„Ez a lap már nem aktív”.**
 Minden indítás új Safari-lapot nyit. Ha újabb NoLagSpace indul, a régi lapok leállnak, hogy ne fusson
-a háttérben egy elavult példány. Ezeket a lapokat nyugodtan bezárhatod. Ha a Safari magától zárja be a
+a háttérben egy elavult példány. Egy régi lap csak akkor áll le, amikor újra előveszed, és ha épp
+fut rajta egy kérés (például Start), megvárja, amíg befejeződik. Ezeket a lapokat nyugodtan bezárhatod. Ha a Safari magától zárja be a
 régi lapokat, még kényelmesebb: **Beállítások → Appok → Safari → Lapok bezárása → Egy nap után**.
 
 **„Helymeghatározás sikertelen”.**
@@ -149,7 +157,7 @@ Safari webhelyek** → „Az app használata közben”.
 **Sárga sáv: „A NoLagSpace nem fut ezen az oldalon”.**
 A sima cím van megnyitva, ott a hivatalos oldal fut, javítások nélkül. Ez történik akkor is, ha
 lehúzással vagy a frissítés gombbal újratöltöd az oldalt. Koppints a **Megnyitás NoLagSpace-szel**
-gombra, vagy indítsd a kezdőképernyő ikonjáról.
+gombra, vagy indítsd a Főképernyő ikonjáról.
 
 **Sárga sáv: „A NoLagSpace most nem tudott elindulni”.**
 Az indítás nem sikerült (például nem volt net), ezért az eredeti oldal jött be. Ugyanúgy használhatod,
@@ -168,7 +176,7 @@ A Userscripts magától frissíti a szkriptet: időnként megnézi a GitHubon, v
 kívül a NoLagSpace semmilyen kérést nem küld a hivatalos oldalon kívülre. Kézzel: Userscripts app → a
 NoLagSpace mellett frissítés.
 
-Eltávolítás: töröld a szkriptet a Userscripts appban, és a kezdőképernyő ikonját. Ha már semmire nem
+Eltávolítás: töröld a szkriptet a Userscripts appban, és a Főképernyő ikonját. Ha már semmire nem
 kell, a Userscripts appot is.
 
 ## Miért így?
@@ -220,7 +228,7 @@ a nevek a tulajdonosaikéi. A saját kód MIT licencű (`LICENSE`, `NOTICE`).
 
 - A szkript a `node userscript/build.mjs` paranccsal készül: `userscript/ios-loader.js` (indító, sárga sáv,
   belépés utáni visszatérés) + `core/mds-core.js`.
-- A kezdőképernyő oldala és az ikon a `docs/ios/` mappában van (GitHub Pages, az `ios` ág `docs` mappájából).
+- A beállító oldal és az ikon a `docs/ios/` mappában van (GitHub Pages, az `ios` ág `docs` mappájából).
 - Az indító a `/` oldalt kéri le, a `<script src="/assets/uav.bundle.js…" defer>` helyére a
   `__mdsBoot(url)` hívást teszi, és `document.write`-tal kiírja az oldalt. A core innen ugyanúgy dolgozik,
   mint Androidon (mindent vagy semmit patch-ek, REST zónabetöltés).

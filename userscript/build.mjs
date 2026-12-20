@@ -59,7 +59,7 @@ const loader = fs.readFileSync(path.join(root, 'userscript/ios-loader.js'), 'utf
 // Userscripts updates only when @version grows. The iPhone script gets an own revision on top of the core
 // version, so a change to the loader alone also reaches users: bump IOS_REVISION for every iPhone release,
 // and set it back to 0 when the core VERSION changes.
-const IOS_REVISION = 2;
+const IOS_REVISION = 3;
 const iosVersion = IOS_REVISION ? `${version}.${IOS_REVISION}` : version;
 // The core is put into the page inside a <script> element: it must never contain anything that would end
 // that element early or change how the browser reads it.
