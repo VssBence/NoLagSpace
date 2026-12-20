@@ -135,6 +135,11 @@ Ugyanezt látod akkor is, ha a Userscripts ki van kapcsolva (2. lépés), vagy h
 engedélye lejárt: koppints a puzzle (vagy aA) ikonra, majd a Userscripts-re, és engedélyezd újra,
 ezúttal a **Mindig** lehetőséggel.
 
+**„Ez a lap már nem aktív”.**
+Minden indítás új Safari-lapot nyit. Ha újabb NoLagSpace indul, a régi lapok leállnak, hogy ne fusson
+a háttérben egy elavult példány. Ezeket a lapokat nyugodtan bezárhatod. Ha a Safari magától zárja be a
+régi lapokat, még kényelmesebb: **Beállítások → Appok → Safari → Lapok bezárása → Egy nap után**.
+
 **„Helymeghatározás sikertelen”.**
 Az iPhone nem ad helyet a weboldalaknak. **Beállítások → Adatvédelem és biztonság → Helymeghatározás →
 Safari webhelyek** → „Az app használata közben”.

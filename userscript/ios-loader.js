@@ -22,6 +22,7 @@
     const onLaunchFile = location.pathname === LAUNCH_PATH;
 
     if (onLaunchFile && location.hash === '#nolagspace') launch();
+    else if (onLaunchFile && location.hash === '#nolagspace-inactive') showInactivePage();
     else if (!onLaunchFile) originalAppRunning();
 
     // --- Launcher ------------------------------------------------------------------------------------------
@@ -53,6 +54,7 @@
             const close = '</' + 'script>';
             html = html.replace(appScript, () => '<script>(' + nolagspacePage + ')();\n' +
                 '(' + lockPageZoom + ')();\n' +
+                '(' + retireOnNewerTab + ')(' + JSON.stringify(LAUNCH_PATH + '#nolagspace-inactive') + ');\n' +
                 'window.__mdsBoot(' + JSON.stringify(appUrl) + ');\n' +
                 'document.documentElement.setAttribute("data-nolagspace", "started");' + close);
 
@@ -84,10 +86,58 @@
         (document.head || document.documentElement).appendChild(style);
     }
 
+    // Runs in the page. Every tap on the Home Screen icon opens a new Safari tab, and a web page cannot close
+    // tabs it did not open. So when a newer NoLagSpace starts, older NoLagSpace tabs stop their copy of the app
+    // and show a light "this tab is no longer active" page: no outdated app keeps running in the background
+    // (an old tab once made a flight request fail), and less battery and memory are used.
+    // BroadcastChannel reaches tabs that are awake; a sleeping tab checks the latest start when shown again.
+    function retireOnNewerTab(inactiveUrl) {
+        const me = Date.now() + '-' + Math.random().toString(36).slice(2);
+        const retire = () => location.replace(inactiveUrl); // a new page: the old app stops completely
+        try { localStorage.setItem('nolagspace-latest-tab', me); } catch (e) { /* private mode */ }
+        if ('BroadcastChannel' in window) {
+            const channel = new BroadcastChannel('nolagspace-tabs');
+            channel.onmessage = (e) => { if (e.data && e.data.newTab && e.data.newTab !== me) retire(); };
+            channel.postMessage({ newTab: me });
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            let latest = me;
+            try { latest = localStorage.getItem('nolagspace-latest-tab') || me; } catch (e) { /* private mode */ }
+            if (latest !== me) retire();
+        });
+    }
+
     function fail(reason) {
         console.error('[NoLagSpace]', 'launcher failed, opening the original app:', reason);
         try { sessionStorage.setItem('nolagspace-failed', String(Date.now())); } catch (e) { /* private mode */ }
         location.replace('/');
+    }
+
+    // --- An older tab after a newer start (see retireOnNewerTab) ---------------------------------------------
+    function showInactivePage() {
+        document.open();
+        document.write(`<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoLagSpace (nem aktív lap)</title>
+<style>
+  body { font: 17px/1.5 -apple-system, system-ui, sans-serif; margin: 32px 24px; color: #222; }
+  .unofficial { color: #a00; font-weight: 600; }
+  .button { display: inline-block; text-decoration: none; margin-top: 20px; font: 600 17px -apple-system, system-ui, sans-serif; padding: 12px 18px; border: 0;
+           border-radius: 12px; background: #1b5e20; color: #fff; }
+</style>
+</head>
+<body>
+<h1 style="font-size:22px;margin:0">NoLagSpace</h1>
+<div class="unofficial">nem hivatalos alkalmazás</div>
+<p>Ez a lap már nem aktív: a NoLagSpace egy újabb lapon fut. Ezt a lapot nyugodtan bezárhatod.</p>
+<a class="button" href="${LAUNCH_PATH}?folytatas#nolagspace">Folytatás ezen a lapon</a>
+</body>
+</html>`);
+        document.close();
     }
 
     // --- Any other page: the original app runs ----------------------------------------------------------
