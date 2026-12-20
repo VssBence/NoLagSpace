@@ -3,8 +3,10 @@
 Nálam telefonon a hivatalos drónbejelentő oldal sokszor nagyon lassú volt, ezért csináltam magamnak egy
 gyorsabb változatot, és megosztom azokkal, akik szabályosan szeretnének drónozni.
 
+**iPhone-od van?** → [iPhone-os útmutató](https://github.com/VssBence/NoLagSpace/tree/ios)
+
 **[Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk)**
-(Android 7 vagy újabb, iPhone-ra nincs). Telepítéskor az Android egyszer rákérdez az ismeretlen
+(Android 7 vagy újabb). Telepítéskor az Android egyszer rákérdez az ismeretlen
 forrásra. Ha a Play Protect figyelmeztet, a „Telepítés mégis” gombbal mehetsz tovább. A frissítésekről
 az alkalmazás magától szól. Még korai béta.
 
