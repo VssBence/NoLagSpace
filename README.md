@@ -52,6 +52,7 @@ A fagyásokat egy-egy valódi repülésnél mértem, a hivatalos oldalon asztali
 telefonon, ezért ez nem pontos összehasonlítás. Más eszközön eltérhet.
 
 Az új repülés az előző beállításaiddal indul, és repülés közben értesítés mutatja, mennyi időd van még.
+A légterek kitöltését a menüben csúszkával halványíthatod, a körvonaluk ilyenkor is ugyanolyan erős marad.
 
 ## Biztonságos?
 
@@ -92,7 +93,8 @@ Az asztali userscript ugyanezt a kódot használja.
   Ismeretlen, de illeszkedő változatnál sárga sáv jelez.
 - **Zónák:** a tiltott zónákat a Firestore REST `runQuery`-vel kéri le, mezőszűréssel (field mask),
   így kimarad a több MB-os ütközés- és üzenetelőzmény. Ha ez az első betöltésnél hibát ad, a hivatalos
-  Firestore-kód tölt helyette. A változásokat kétpercenként nézi, a mentett másolat a telefonon marad.
+  Firestore-kód tölt helyette. A változásokat percenként, visszatéréskor és új
+  repülés megadásakor nézi, a mentett másolat a telefonon marad.
 - **Beküldés:** a beküldött adatot nem írja át, minden a hivatalos gombokon és kéréseken megy. Egyetlen
   dolgot tesz: az új repülés űrlapját előre kitölti az előző beállításokkal (hely és idő nélkül), amit
   beküldés előtt látsz és átírhatsz. A többi javítás a betöltést, a renderelést és az időzítési hibákat célozza.

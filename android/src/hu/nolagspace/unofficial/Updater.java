@@ -24,7 +24,6 @@ import org.json.JSONObject;
  * confirmation. Android also refuses it unless it is signed with the same key as the installed app.
  */
 final class Updater {
-    static final String ACTION_INSTALL_STATUS = "hu.nolagspace.unofficial.INSTALL_STATUS";
     private static final long AUTO_CHECK_MS = 24L * 3600 * 1000;
 
     private final Activity act;
@@ -132,7 +131,7 @@ final class Updater {
                     act.runOnUiThread(() -> toast("A letöltött fájl hibás (ellenőrzőösszeg eltér), nem telepítem."));
                     return;
                 }
-                Intent status = new Intent(act, MainActivity.class).setAction(ACTION_INSTALL_STATUS).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                Intent status = new Intent(act, InstallStatusActivity.class);
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                 session.commit(PendingIntent.getActivity(act, 2, status, flags).getIntentSender());
                 session.close();
@@ -144,15 +143,15 @@ final class Updater {
         }).start();
     }
 
-    /** Result from the installer: it may need the user's confirmation first. */
-    void onInstallStatus(Intent intent) {
+    /** Result from the installer (see InstallStatusActivity): it may need the user's confirmation first. */
+    static void onInstallStatus(Activity act, Intent intent) {
         int st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = (Intent) intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) act.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            toast("A telepítés nem sikerült" + (msg != null ? ": " + msg : "."));
+            Toast.makeText(act.getApplicationContext(), "A telepítés nem sikerült" + (msg != null ? ": " + msg : "."), Toast.LENGTH_LONG).show();
         }
     }
 

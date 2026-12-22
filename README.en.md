@@ -50,6 +50,7 @@ I measured the freezes in one real flight each: the official site in desktop Chr
 is not an exact comparison. Other devices may differ.
 
 A new flight starts with your previous settings, and during the flight a notification shows how much time you have left.
+A slider in the menu makes the fill of the airspaces lighter; their outlines stay just as strong.
 
 ## Is it safe?
 
@@ -89,7 +90,8 @@ server, makes small text replacements (patches) in it, and runs it. The desktop 
   unknown version that still matches, a yellow bar is shown.
 - **Zones:** no-drone zones are fetched with Firestore REST `runQuery` and a field mask, which leaves out
   several MB of conflict and message history. If this fails on the first load, the official Firestore code
-  loads them instead. It checks for changes every two minutes, and the saved copy stays on the phone.
+  loads them instead. It checks for changes every minute, on returning to the
+  app and when a new flight is started; the saved copy stays on the phone.
 - **Submitting:** it does not rewrite the submitted data; everything goes through the official buttons and
   requests. It does one thing: it prefills the new flight form with your previous settings (without place and
   time), which you can see and change before submitting. The other fixes target loading, rendering and timing bugs.

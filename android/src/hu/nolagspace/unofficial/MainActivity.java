@@ -53,12 +53,12 @@ public class MainActivity extends Activity {
     static final String START_URL = "https://app.mydronespace.hu/";
     static final String APP_HOST = "app.mydronespace.hu";
 
-    // Hosts that stay inside the app. Everything else on http(s) opens in the normal browser.
+    // Hosts that stay inside the app: the official app and the login. Everything else on http(s) opens in the
+    // normal browser, also the public website (mydronespace.hu), which would take the place of the map.
     static boolean isInAppHost(String host) {
         if (host == null) return false;
         return host.equals(APP_HOST)
-            || host.endsWith(".mydronespace.hu")
-            || host.equals("mydronespace.hu")
+            || (host.endsWith(".mydronespace.hu") && !host.equals("www.mydronespace.hu"))
             || host.equals("goodid.net")
             || host.endsWith(".goodid.net");
     }
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         // GoodID login on the same phone: the page opens the GoodID app, the user approves there and
         // picks NoLagSpace in GoodID's browser picker, and the return link comes back here (see
-        // loginReturn). The mobile user agent is needed: with a desktop one GoodID shows a QR code.
+        // updateLoginEntry). The mobile user agent is needed: with a desktop one GoodID shows a QR code.
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
@@ -181,7 +181,7 @@ public class MainActivity extends Activity {
         boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (savedInstanceState == null && !fromHistory) handleIntent(getIntent());
         setIntent(new Intent());
-        loginReturn(false); // left on by a login the app did not survive
+        updateLoginEntry(); // the app may have been closed during a login
         updater.onAvailableChanged = () -> {
             if (APP_HOST.equals(pageHost)) web.evaluateJavascript("window.__mdsUpdateChanged&&window.__mdsUpdateChanged()", null);
         };
@@ -306,14 +306,14 @@ public class MainActivity extends Activity {
         if (FlightNotifier.ACTION_FINISH.equals(intent.getAction())) {
             // Opened from the notification's "Befejezés": show the page's confirmation dialog.
             askFinish(0);
-        } else if (Updater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
-            updater.onInstallStatus(intent);
         } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
             Uri u = intent.getData();
             if ("https".equals(u.getScheme()) && "idp.goodid.net".equals(u.getHost())) {
+                // Other apps can send us a link at any time: only a login started here may bring one back.
+                if (loginTimeLeft() == 0) { Log.w(TAG, "GoodID link ignored: no login is running"); return; }
                 // GoodID's return link: finish the login in this WebView, where the login session is.
                 if (Flags.DEBUG) Log.i(TAG, "GoodID return link received");
-                loginReturn(false);
+                setLoginDeadline(0);
                 web.loadUrl(u.toString());
             } else {
                 // We are only listed as a browser for GoodID: pass anything else on.
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
                 intent.setSelector(null);
                 try {
                     startActivity(intent);
-                    if (isGoodIdApp(intent)) loginReturn(true); // so GoodID can offer us for its return link
+                    if (isGoodIdApp(intent)) setLoginDeadline(System.currentTimeMillis() + LOGIN_MS); // so GoodID can offer us for its return link
                 } catch (ActivityNotFoundException e) {
                     String fallback = intent.getStringExtra("browser_fallback_url");
                     if (fallback != null) {
@@ -527,12 +527,12 @@ public class MainActivity extends Activity {
 
         // goodid://, market://, mailto:, tel: ... hand to the system
         Intent other = new Intent(Intent.ACTION_VIEW, uri);
-        if (openExternal(other) && isGoodIdApp(other)) loginReturn(true);
+        if (openExternal(other) && isGoodIdApp(other)) setLoginDeadline(System.currentTimeMillis() + LOGIN_MS);
         return true;
     }
 
-    static final long LOGIN_RETURN_MS = 5 * 60_000;
-    private final Runnable loginReturnOff = () -> loginReturn(false);
+    static final long LOGIN_MS = 5 * 60_000;
+    private final Runnable loginExpired = this::updateLoginEntry;
 
     /** An intent that opens the GoodID app (goodid:// or goodidapp:// links, or its package). */
     private static boolean isGoodIdApp(Intent intent) {
@@ -543,21 +543,37 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Switches the ".LoginReturn" entry point, which lists this app as a browser, on or off. It is on
-     * only while a GoodID login runs, so the rest of the time no other link or app can reach us.
+     * A GoodID login may bring a link back until this time (0 = no login). It is saved, so the answer is
+     * the same after Android closes or restarts the app during the login.
      */
-    private void loginReturn(boolean on) {
-        bg.removeCallbacks(loginReturnOff);
+    private void setLoginDeadline(long time) {
+        getSharedPreferences("login", MODE_PRIVATE).edit().putLong("deadline", time).commit();
+        updateLoginEntry();
+    }
+
+    /** Milliseconds left of the running login, 0 if there is none. */
+    private long loginTimeLeft() {
+        long left = getSharedPreferences("login", MODE_PRIVATE).getLong("deadline", 0) - System.currentTimeMillis();
+        return left > 0 && left <= LOGIN_MS ? left : 0; // more than LOGIN_MS: the phone's clock was set back
+    }
+
+    /**
+     * Lists this app as a browser (".LoginReturn") while a login runs, so GoodID can offer it for the return
+     * link. This is only for that list; whether a link is accepted is decided by loginTimeLeft.
+     */
+    private void updateLoginEntry() {
+        long left = loginTimeLeft();
+        bg.removeCallbacks(loginExpired);
         try {
             getPackageManager().setComponentEnabledSetting(
                 new android.content.ComponentName(this, getPackageName() + ".LoginReturn"),
-                on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                left > 0 ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
                 PackageManager.DONT_KILL_APP);
         } catch (Exception e) {
             Log.w(TAG, "could not switch the login return entry", e);
         }
-        if (on) bg.postDelayed(loginReturnOff, LOGIN_RETURN_MS);
-        if (Flags.DEBUG) Log.i(TAG, "login return entry " + (on ? "on" : "off"));
+        if (left > 0) bg.postDelayed(loginExpired, left);
+        if (Flags.DEBUG) Log.i(TAG, "login return entry " + (left > 0 ? "on" : "off"));
     }
 
     /** Opens a web link in a real browser, never in this app (which is also listed as a browser). */
@@ -625,7 +641,7 @@ public class MainActivity extends Activity {
         super.onPause();
         CookieManager.getInstance().flush();
         // Without pausing, the page keeps running in the background: GPS in high-accuracy mode and the
-        // 2-minute zone refresh drain the battery. Wait a minute first, so a Start pressed just before
+        // 1-minute zone refresh drain the battery. Wait a minute first, so a Start pressed just before
         // leaving still gets confirmed and posts the flight notification (which then counts down on its own).
         bg.postDelayed(pauseWeb, PAUSE_DELAY_MS);
     }

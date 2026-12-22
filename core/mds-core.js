@@ -19,10 +19,11 @@
     if (window.__mdsBoot) return;
 
     const TAG = '[NoLagSpace]';
-    const VERSION = '0.3.3';
+    const VERSION = '0.3.4';
     // Builds of the official app these patches were tested against (CLIENT_CONFIG.sentry.release).
     const KNOWN_RELEASES = ['5cb887dd49a794d514bfc844e6c40dcd35d82df2'];
-    const ZONE_REFRESH_MS = 120000;     // change check while the app is visible
+    const ZONE_REFRESH_MS = 60000;      // change check while the app is visible
+    const ZONE_MIN_GAP_MS = 5000;       // no extra check this soon after the last one
     const ZONE_RETRY_MS = 30000;        // retry after a failed check
     const ZONE_MAX_FAILS = 3;           // then hand over to the original Firestore loading
     const ZONE_STALE_MS = 10 * 60000;   // older than this: red warning
@@ -35,7 +36,7 @@
 
     const state = {
         patched: false, release: null, tested: false, missing: [],
-        zones: { mode: 'waiting', count: 0, checkedAt: 0, savedAt: 0, error: null, changed: 0 },
+        zones: { mode: 'waiting', count: 0, checkedAt: 0, triedAt: 0, savedAt: 0, error: null, changed: 0 },
     };
 
     // ------------------------------------------------------------------ patches
@@ -118,6 +119,32 @@
                 'const r=(0,V.default)(me,j(te),null===(e=null==n?void 0:n[0])||void 0===e?void 0:e.id,J[0])',
                 'const r=(window.__mdsNewDraft||(x=>x))((0,V.default)(me,j(te),null===(e=null==n?void 0:n[0])||void 0===e?void 0:e.id,J[0]),n,J)',
             ]],
+        },
+        {
+            // The restricted/danger areas (LHR/LHD) are polled every minute, but the next poll was only
+            // scheduled after a successful one: a single network error stopped the updates for good.
+            name: 'airspaces: keep updating after a network error',
+            count: 2, // the bundle has two copies of this module: both must match
+            hu: ['A légterek frissítése nem áll le', 'A korlátozott és veszélyes légterek (LHR, LHD) percenkénti frissítése egyetlen hálózati hiba után végleg leállt. Most egy perc múlva újra próbálja. Biztonsági javítás.'],
+            parts: [[
+                '.then((()=>{t=setTimeout(n,6e4)})).catch(console.error)};n()}return()=>{t&&clearInterval(t)}',
+                '.catch(console.error).then((()=>{null!==t&&(t=setTimeout(n,6e4))}))};n()}return()=>{clearTimeout(t),t=null}',
+            ]],
+        },
+        {
+            // Hands the shared fill colours of the zones to the slider in the panel (see "zone fill strength").
+            // Suspended areas have no outline, only a fill, so they are left out: they must stay visible.
+            name: 'zones: adjustable fill strength',
+            count: 2, // the bundle has two copies of this module: both must match
+            hu: ['Halványítható légterek', 'A menüben csúszkával halványíthatod a légterek kitöltését, hogy jobban látszódjon alattuk a térkép. A körvonal nem változik, és a kitöltés sem tűnhet el teljesen.'],
+            parts: [
+                ['noDroneZone:o("#80008066","#800080ff",2)',
+                 'noDroneZone:(window.__mdsZoneFill||(x=>x))(o("#80008066","#800080ff",2),[128,0,128,.4])'],
+                ['fill:new r.Fill({color:"rgba(167, 56, 84, 0.5)"})',
+                 'fill:(window.__mdsZoneFill||(x=>x))(new r.Fill({color:"rgba(167, 56, 84, 0.5)"}),[167,56,84,.5])'],
+                ['fill:new r.Fill({color:"rgba(229, 122, 25, 0.3)"})',
+                 'fill:(window.__mdsZoneFill||(x=>x))(new r.Fill({color:"rgba(229, 122, 25, 0.3)"}),[229,122,25,.3])'],
+            ],
         },
     ];
 
@@ -208,6 +235,8 @@
               #mds-lite-panel .doc{max-height:60vh;overflow:auto;margin-bottom:12px}
               #mds-lite-panel .doc p{margin:0 0 10px}
               #mds-lite-panel input.mds-tick{width:20px;height:20px;margin:0;accent-color:#1b5e20;cursor:pointer;vertical-align:middle}
+              #mds-lite-panel .mds-fill{display:flex;align-items:center;gap:8px}
+              #mds-lite-panel input.mds-range{flex:1;min-width:0;height:20px;margin:0;accent-color:#1b5e20}
               #mds-lite-panel a.mds-link{text-decoration:underline;text-underline-offset:2px;cursor:pointer}
               #mds-lite-panel .patch{display:flex;gap:10px;margin-bottom:10px}
               #mds-lite-panel .patch .mark{font-weight:700;width:14px;flex:none}
@@ -289,6 +318,15 @@
                 'Kérdezzen-e rá, mielőtt a Befejezés gomb lezárja a repülést')]);
             if (state.patched) rows.push(['Előző beállítások betöltése', tick(PREFILL_KEY, prefillOn(),
                 'Az új repülés az előző repülésed beállításaival induljon-e (hely és idő nélkül)')]);
+            if (state.patched) {
+                const label = el('span', { textContent: `${fillPct()}%` });
+                // The map is redrawn once, when the slider is released.
+                const slider = el('input', { type: 'range', className: 'mds-range', min: FILL_MIN_PCT, max: 100, step: 10, value: fillPct(),
+                    title: 'A légterek kitöltésének erőssége (100% = eredeti)',
+                    oninput: (e) => { label.textContent = `${e.currentTarget.value}%`; },
+                    onchange: (e) => setZoneFill(Number(e.currentTarget.value)) });
+                rows.push(['Légterek kitöltése', el('span', { className: 'mds-fill' }, slider, label)]);
+            }
             if (z.error) rows.push(['Hiba', el('span', { className: 'mds-bad', textContent: String(z.error).slice(0, 80) })]);
             if (!state.patched && state.missing.length) rows.push(['Eltérés', state.missing.join(', ')]);
             const dl = el('dl');
@@ -507,6 +545,8 @@
     window.__mdsRest = {
         active: new Set(),
         refreshNow() { for (const s of this.active) s(); },
+        // On returning to the app and on starting a new flight.
+        refreshIfOld() { if (Date.now() - state.zones.triedAt > ZONE_MIN_GAP_MS) this.refreshNow(); },
         subscribe(Model, args, original) {
             let ref, app;
             try { ref = Model.getCollectionRef(); app = ref.firestore.app; } catch (e) { return original(args); }
@@ -514,15 +554,22 @@
             if (ref.id !== 'noDroneZone' || !args.onLoad || (args.paging && args.paging.itemsPerPage) || typeof app.auth !== 'function') {
                 return original(args);
             }
+            // The app asks for zones that start before "now + flight length", with "now" fixed when it subscribes.
+            // Move that limit along with the clock, or zones starting later are never found in a long session.
+            const since = Date.now();
+            const currentQuery = () => {
+                const passed = Math.floor((Date.now() - since) / 1000);
+                return (args.query || []).map((q) => (q[0] === 'from' && q[1] === '<=' && typeof q[2] === 'number' ? [q[0], q[1], q[2] + passed] : q));
+            };
             let where, order;
-            try { where = buildWhere(args.query); order = buildOrder(args.paging); } catch (e) { return original(args); }
+            try { where = buildWhere(currentQuery()); order = buildOrder(args.paging); } catch (e) { return original(args); }
             const projectId = app.options.projectId;
             // The query contains the current time (`from <= now`), so numbers are left out of the cache key.
             // The change check always runs the real, current query.
             const shape = JSON.stringify({ where, order }).replace(/"(integerValue|doubleValue)":("[^"]*"|[-\d.e+]+)/g, '"$1":0');
             const cacheKey = 'ndz:' + hashStr(JSON.stringify({ shape, f: NDZ_FIELDS, projectId }));
 
-            let cancelled = false, fallback = null, timer = null, busy = false, fails = 0;
+            let cancelled = false, fallback = null, timer = null, retry = null, busy = false, fails = 0;
             let current = null; // Map id -> { u: updateTime, z: zone }
             const t0 = performance.now();
             const zs = state.zones;
@@ -532,8 +579,11 @@
 
             async function sync() {
                 if (cancelled || fallback || busy) return;
+                zs.triedAt = Date.now();
+                clearTimeout(retry); // this check replaces a waiting retry, so only one can ever wait
                 busy = true;
                 try {
+                    where = buildWhere(currentQuery());
                     if (!current) {
                         // No saved data: one full download.
                         const rows = await rest(app, 'runQuery', fullQuery(ref.id, where, order));
@@ -582,9 +632,9 @@
                         // stale. Hand over to the original Firestore loading, which reloads them all.
                         zs.mode = 'original';
                         if (timer) { clearInterval(timer); timer = null; }
-                        fallback = original(args);
+                        fallback = original({ ...args, query: currentQuery() });
                     } else {
-                        setTimeout(sync, ZONE_RETRY_MS);
+                        retry = setTimeout(sync, ZONE_RETRY_MS);
                     }
                 } finally {
                     busy = false;
@@ -608,7 +658,7 @@
                 if (!cancelled && !fallback) timer = setInterval(() => { if (document.visibilityState === 'visible') sync(); }, ZONE_REFRESH_MS);
             })();
 
-            const onVisible = () => { if (document.visibilityState === 'visible' && Date.now() - zs.checkedAt > ZONE_REFRESH_MS) sync(); };
+            const onVisible = () => { if (document.visibilityState === 'visible') window.__mdsRest.refreshIfOld(); };
             document.addEventListener('visibilitychange', onVisible);
             this.active.add(sync);
 
@@ -616,6 +666,7 @@
                 unsubscribe: () => {
                     cancelled = true;
                     if (timer) clearInterval(timer);
+                    clearTimeout(retry);
                     document.removeEventListener('visibilitychange', onVisible);
                     this.active.delete(sync);
                     if (fallback) fallback.unsubscribe();
@@ -664,6 +715,30 @@
             if (first.length) for (const l of ndz.slice(1)) if (l.getVisible() && ids(l) === first) l.setVisible(false);
         }
         return true;
+    }
+
+    // ------------------------------------------------------------------ zone fill strength (slider in the panel)
+    // All zones of a kind share one fill object, so only these few colours change, once per slider move.
+    // Nothing runs per zone or per frame; at 100% the original colours are untouched.
+    const FILL_KEY = 'mdsLite.zoneFill';
+    const FILL_MIN_PCT = 40, FILL_MIN_ALPHA = 0.15; // a fill can get lighter, but never disappear
+    const zoneFills = []; // [fill, [r, g, b, original alpha]]
+    const fillPct = () => { const n = Number(localStorage.getItem(FILL_KEY) || 100); return n >= FILL_MIN_PCT && n <= 100 ? n : 100; };
+    const paintFill = ([fill, [r, g, b, a]], pct) => fill.setColor(`rgba(${r},${g},${b},${Math.max(FILL_MIN_ALPHA, a * pct / 100)})`);
+    // Called by the patched app with a Style or a Fill, when it creates them.
+    window.__mdsZoneFill = function (x, rgba) {
+        try {
+            const entry = [x.getFill ? x.getFill() : x, rgba];
+            zoneFills.push(entry);
+            if (fillPct() !== 100) paintFill(entry, fillPct());
+        } catch (e) { console.warn(TAG, 'zone fill', e); }
+        return x;
+    };
+    function setZoneFill(pct) {
+        localStorage.setItem(FILL_KEY, String(pct));
+        for (const entry of zoneFills) paintFill(entry, pct);
+        const map = app.getMap();
+        if (map) for (const l of map.getLayers().getArray()) if (l.getSource && l.getSource() && l.getSource().getFeatures) l.changed();
     }
 
     let centred = false, userMovedMap = false;
@@ -822,6 +897,7 @@
     }
     // Called by the patched app with the fresh draft ({zone, ...}), the user's drones and the allowed categories.
     window.__mdsNewDraft = function (draft, drones, categories) {
+        window.__mdsRest.refreshIfOld(); // a new flight is being planned: get the latest zones
         if (!prefillOn()) return draft;
         try {
             let saved = null; try { saved = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) { /* ignore */ }
@@ -852,7 +928,7 @@
     // ------------------------------------------------------------------ official menu: less clutter
     // Only GYIK is hidden. The official legal and privacy links and "Visszajelzés küldése" stay visible:
     // the operator's own notices and feedback channel must remain reachable.
-    const OFFICIAL_PRIVACY = 'https://www.netbriefing.hu/HU/mydronespaceadatkezelesi.html';
+    const OFFICIAL_PRIVACY = 'https://mydronespace.hu/adatkezeles';
     const OFFICIAL_LEGAL = 'https://www.netbriefing.hu/HU/mdsjoginyilatkozat.html';
     const DOCS = {
         'Adatkezelés': [
