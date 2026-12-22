@@ -9,6 +9,7 @@
     - Safariban ez az oldal azonnal továbbvisz az indítóra;
     - más böngészőben egy gombbal átadja a Safarinak (x-safari-https://). Egy másik appot a böngésző
       csak koppintásra nyithat meg, ezért kell a gomb.
+  Nyelv: magyar, ha a böngésző nyelve magyar, különben angol; az alsó linkkel átváltható.
   Az oldal nem gyűjt és nem küld semmilyen adatot; nincs rajta követőkód.
 -->
 <html lang="hu">
@@ -30,47 +31,59 @@
            font-weight: 700; font-size: 19px; text-align: center; text-decoration: none; }
   .note { margin-top: 24px; padding: 12px 14px; background: #f3f3f3; border-radius: 10px; font-size: 15px; }
   [hidden] { display: none !important; }
+  html[lang="hu"] [lang="en"], html[lang="en"] [lang="hu"] { display: none; }
+  .switch { font-size: 15px; }
 </style>
+<script>
+  // Before anything is drawn. ?lang=hu or ?lang=en (the switch link) wins over the browser language.
+  var pick = /[?&]lang=(hu|en)\b/.exec(location.search);
+  document.documentElement.lang = pick ? pick[1] : /^hu\b/i.test(navigator.language || '') ? 'hu' : 'en';
+</script>
 </head>
 <body>
 <header>
   <img src="icon-180.png" alt="">
-  <div><h1>NoLagSpace iPhone-ra</h1><div class="unofficial">nem hivatalos alkalmazás</div></div>
+  <div><h1><span lang="hu">NoLagSpace iPhone-ra</span><span lang="en">NoLagSpace for iPhone</span></h1><div class="unofficial"><span lang="hu">nem hivatalos alkalmazás</span><span lang="en">unofficial app</span></div></div>
 </header>
 
 <!-- Beállítás: a README 5. lépése ide visz (#beallitas). -->
 <section id="setup" hidden>
-  <p>Tedd ki a NoLagSpace ikonját a Főképernyőre:</p>
+  <p><span lang="hu">Tedd ki a NoLagSpace ikonját a Főképernyőre:</span><span lang="en">Put the NoLagSpace icon on your Home Screen:</span></p>
   <ol>
-    <li>Koppints a <b>Megosztás</b> gombra.</li>
-    <li>Válaszd a <b>Főképernyőhöz adás</b> lehetőséget (ha nem látod, görgess lejjebb a menüben).</li>
-    <li>A <b>Megnyitás webappként</b> kapcsolót kapcsold <b>ki</b>. Bekapcsolva a Safari nem futtatja a szkriptet.</li>
-    <li>Koppints a <b>Hozzáadás</b> gombra.</li>
+    <li><span lang="hu">Koppints a <b>Megosztás</b> gombra.</span><span lang="en">Tap the <b>Share</b> button.</span></li>
+    <li><span lang="hu">Válaszd a <b>Főképernyőhöz adás</b> lehetőséget (ha nem látod, görgess lejjebb a menüben).</span><span lang="en">Choose <b>Add to Home Screen</b> (if you do not see it, scroll down in the menu).</span></li>
+    <li><span lang="hu">A <b>Megnyitás webappként</b> kapcsolót kapcsold <b>ki</b>. Bekapcsolva a Safari nem futtatja a szkriptet.</span><span lang="en">Turn <b>Open as Web App off</b>. If it is on, Safari does not run the script.</span></li>
+    <li><span lang="hu">Koppints a <b>Hozzáadás</b> gombra.</span><span lang="en">Tap <b>Add</b>.</span></li>
   </ol>
-  <p>Ezután mindig a Főképernyő <b>NoLagSpace</b> ikonjáról indítsd.</p>
+  <p><span lang="hu">Ezután mindig a Főképernyő <b>NoLagSpace</b> ikonjáról indítsd.</span><span lang="en">After that, always start it from the <b>NoLagSpace</b> icon on the Home Screen.</span></p>
 </section>
 
 <!-- Indítás nem Safariból (pl. ha a Chrome az alapértelmezett böngésző). -->
 <section id="other" hidden>
-  <p>A NoLagSpace a Safariban fut. Koppints a gombra:</p>
-  <a class="start" id="start" href="#">Indítás Safariban</a>
+  <p><span lang="hu">A NoLagSpace a Safariban fut. Koppints a gombra:</span><span lang="en">NoLagSpace runs in Safari. Tap the button:</span></p>
+  <a class="start" id="start" href="#"><span lang="hu">Indítás Safariban</span><span lang="en">Start in Safari</span></a>
 </section>
 
 <!-- Facebook, Messenger, Instagram stb. beépített böngészője: ott nem fut a Safari-bővítmény. -->
 <section id="inapp" hidden>
-  <p>Ezt az oldalt egy app (például a Facebook vagy a Messenger) saját böngészője nyitotta meg, ott a
-    NoLagSpace nem fut. Koppints a gombra, és az oldal a Safariban nyílik meg:</p>
-  <a class="start" id="inapp-start" href="#">Megnyitás Safariban</a>
+  <p><span lang="hu">Ezt az oldalt egy app (például a Facebook vagy a Messenger) saját böngészője nyitotta meg, ott a
+    NoLagSpace nem fut. Koppints a gombra, és az oldal a Safariban nyílik meg:</span><span lang="en">This page was opened in the built-in browser of an app (such as Facebook or
+    Messenger), where NoLagSpace does not run. Tap the button to open the page in Safari:</span></p>
+  <a class="start" id="inapp-start" href="#"><span lang="hu">Megnyitás Safariban</span><span lang="en">Open in Safari</span></a>
 </section>
 
 <!-- Nem iPhone-on. -->
 <section id="notios" hidden>
-  <p>Ez az oldal az iPhone-os NoLagSpace-hez tartozik. Útmutató:
-    <a href="https://github.com/VssBence/NoLagSpace/tree/ios">github.com/VssBence/NoLagSpace/tree/ios</a></p>
+  <p><span lang="hu">Ez az oldal az iPhone-os NoLagSpace-hez tartozik. Útmutató:
+    <a href="https://github.com/VssBence/NoLagSpace/tree/ios">github.com/VssBence/NoLagSpace/tree/ios</a></span><span lang="en">This page belongs to the iPhone version of NoLagSpace. Guide:
+    <a href="https://github.com/VssBence/NoLagSpace/blob/ios/README.en.md">github.com/VssBence/NoLagSpace</a></span></p>
 </section>
 
-<div class="note">A NoLagSpace a megszokott hivatalos oldalt tölti be, gyorsítva. A repülési kérelmeket ugyanúgy a
-hivatalos rendszer kapja meg; a légtér ellenőrzése továbbra is a pilóta feladata.</div>
+<div class="note"><span lang="hu">A NoLagSpace a megszokott hivatalos oldalt tölti be, gyorsítva. A repülési kérelmeket ugyanúgy a
+hivatalos rendszer kapja meg; a légtér ellenőrzése továbbra is a pilóta feladata.</span><span lang="en">NoLagSpace loads the usual official site, faster. The official
+system receives your flight requests the same way; checking the airspace is still the pilot's job.</span></div>
+
+<p class="switch"><a lang="hu" href="?lang=en" data-to="en">English</a><a lang="en" href="?lang=hu" data-to="hu">Magyar</a></p>
 
 <script>
   // The NoLagSpace launcher on the official site (see ios/nolagspace-ios.user.js).
@@ -80,6 +93,10 @@ hivatalos rendszer kapja meg; a légtér ellenőrzése továbbra is a pilóta fe
   var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Ddg\//.test(ua);
   // Apps that open links in their own browser (Facebook, Messenger, Instagram, LinkedIn, TikTok...).
   var inApp = /FBAN|FBAV|FBIOS|Instagram|Messenger|LinkedInApp|musical_ly|BytedanceWebview|Line\//.test(ua);
+  // The switch only changes the text: a reload would lose the setup guide (its #beallitas is removed below).
+  document.querySelectorAll('.switch a').forEach(function (a) {
+    a.onclick = function (e) { e.preventDefault(); document.documentElement.lang = a.getAttribute('data-to'); };
+  });
   var show = function (id) { document.getElementById(id).hidden = false; };
 
   if (ios && inApp) {

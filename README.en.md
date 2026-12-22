@@ -10,7 +10,7 @@ up once, in about 5 minutes, and then start it from an icon on your Home Screen.
 > Unofficial, not affiliated with HungaroControl or R-SYS. You still submit your flight in the official
 > system. NoLagSpace does not tell you where you may fly: checking the airspace is up to you.
 
-*NoLagSpace's own menu, setup page and messages are in Hungarian. The text in the pictures was translated for this
+*NoLagSpace's own menu and messages are in Hungarian. The text in the pictures was translated for this
 guide, so the wording on your phone may differ a little. Where you need a Hungarian button, its original name is
 given in brackets.*
 
@@ -89,10 +89,10 @@ Open the setup page in **Safari**:
 **https://vssbence.github.io/NoLagSpace/ios/#beallitas**
 (short link: `is.gd/b6930Y`)
 
-A page titled "NoLagSpace iPhone-ra" (NoLagSpace for iPhone) opens, with the green icon.
+A "NoLagSpace for iPhone" page opens, with the green icon. If it is in Hungarian, tap **English** at the bottom.
 
 If you opened the link inside Facebook or Messenger, the page asks you to open it in Safari: tap the
-**Open in Safari** (*Megnyitás Safariban*) button. (The "open in external browser" option in the app's own menu
+**Open in Safari** button. (The "open in external browser" option in the app's own menu
 opens your default browser, which may be Chrome, so use the button.)
 
 <p><img src="docs/img/ios/en/setup-page.jpg" width="230" alt="The setup page"></p>
@@ -111,7 +111,7 @@ Here:
 Tap the **NoLagSpace** icon on the Home Screen.
 
 - If Safari is your default browser, NoLagSpace starts right away.
-- If it is Chrome (or another browser), the icon opens there and shows a **Start in Safari** (*Indítás Safariban*)
+- If it is Chrome (or another browser), the icon opens there and shows a **Start in Safari**
   button. Tap it, and NoLagSpace starts in Safari. NoLagSpace can only run in Safari, which is why this one tap is
   needed.
 
