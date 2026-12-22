@@ -1,13 +1,14 @@
 # NoLagSpace iPhone-ra (nem hivatalos)
 
+<p><img src="docs/img/flag-hu.svg" height="14" alt=""> <b>Magyar</b> | <a href="https://github.com/VssBence/NoLagSpace/blob/ios/README.en.md"><img src="docs/img/flag-en.svg" height="14" alt=""> English</a><br>
+<a href="https://github.com/VssBence/NoLagSpace">Android</a> | <b>iPhone</b></p>
+
 Ez a NoLagSpace iPhone-os változata. Ugyanazokkal a javításokkal tölti be a hivatalos drónbejelentő
 oldalt, mint az androidos alkalmazás: gyorsan jönnek a tiltott zónák, és nem fagy le Startnál és
 Befejezésnél. Egyszer kell beállítani, kb. 5 perc, utána egy ikonról indul a Főképernyőn.
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
 > jelented be. A NoLagSpace nem mondja meg, hol szabad repülni: a légteret neked kell ellenőrizned.
-
-Androidod van? Az [itt van](https://github.com/VssBence/NoLagSpace).
 
 <p><img src="docs/img/ios/map.jpg" width="260" alt="A térkép a tiltott zónákkal"> <img src="docs/img/ios/panel.jpg" width="260" alt="A NoLagSpace menü: 7/7 javítás bekapcsolva, 1039 zóna"></p>
 
@@ -176,8 +177,8 @@ A hivatalos oldal frissült, a javítások illeszkednek, de még nem próbáltam
 **Automatikus frissítés nincs.** Új verzió csak akkor kerül fel, ha te magad frissíted: a Safariban
 nyisd meg a Userscripts menüt (puzzle vagy aA ikon → **Userscripts**), és ott koppints a frissítésre.
 A Userscripts ilyenkor a GitHubról tölti le az új verziót. Előtte megnézheted, mi változott: minden
-verzió nyilvános itt a GitHubon. Ezen kívül a NoLagSpace semmilyen kérést nem küld a hivatalos
-oldalon kívülre.
+verzió nyilvános itt a GitHubon. Használat közben a NoLagSpace csak a hivatalos
+oldallal és annak adatbázisával (Google Firestore) kommunikál.
 
 Eltávolítás: töröld a szkriptet a Userscripts appban, és a Főképernyő ikonját. Ha már semmire nem
 kell, a Userscripts appot is.
