@@ -1,27 +1,55 @@
 # NoLagSpace (nem hivatalos)
 
+<p><img src="docs/img/flag-hu.svg" height="14" alt=""> <b>Magyar</b> | <a href="https://github.com/VssBence/NoLagSpace/blob/main/README.en.md"><img src="docs/img/flag-en.svg" height="14" alt=""> English</a><br>
+<b>Android</b> | <a href="https://github.com/VssBence/NoLagSpace/tree/ios">iPhone</a></p>
+
 Nálam telefonon a hivatalos drónbejelentő oldal sokszor nagyon lassú volt, ezért csináltam magamnak egy
 gyorsabb változatot, és megosztom azokkal, akik szabályosan szeretnének drónozni.
 
-**iPhone-od van?** → [iPhone-os útmutató](https://github.com/VssBence/NoLagSpace/tree/ios)
-
 **[Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk)**
-(Android 7 vagy újabb). Telepítéskor az Android egyszer rákérdez az ismeretlen
-forrásra. Ha a Play Protect figyelmeztet, a „Telepítés mégis” gombbal mehetsz tovább. A frissítésekről
-az alkalmazás magától szól. Még korai béta.
+(Android 7 vagy újabb). Még korai béta. [Így telepítsd](#telepítés)
 
 ![A térkép a zónákkal, a NoLagSpace menü és a mért gyorsulás](docs/img/showcase.png)
 
 > Nem hivatalos, semmi köze a HungaroControlhoz és az R-SYS-hez. A repülést ugyanúgy a hivatalos rendszerben
 > jelented be. A NoLagSpace nem mondja meg, hol szabad repülni: a légteret neked kell ellenőrizned.
 
+## Telepítés
+
+Kb. 2 perc. A gombok neve telefononként kicsit eltérhet.
+
+1. **Letöltés:** nyisd meg ezt az oldalt a telefonodon, és koppints a
+   [Letöltés (APK)](https://github.com/VssBence/NoLagSpace/releases/latest/download/NoLagSpace.apk) linkre. Ha a
+   böngésző a fájltípus miatt figyelmeztet, válaszd a letöltést. Csak erről a GitHub-oldalról töltsd le.
+2. **A fájl megnyitása:** koppints a letöltés értesítésére, vagy keresd meg a `NoLagSpace.apk` fájlt a
+   Letöltések mappában.
+3. **A telepítés engedélyezése:** első alkalommal az Android szól, hogy a böngésző nem telepíthet ismeretlen
+   appokat. Koppints a **Beállítások** gombra, kapcsold be az **Engedélyezés ebből a forrásból** lehetőséget,
+   majd lépj vissza.
+4. **Telepítés:** koppints a **Telepítés** gombra. Ha a Play Protect figyelmeztet, koppints a **További
+   részletek**, majd a **Telepítés mégis** gombra.
+5. **Belépés:** nyisd meg a NoLagSpace-t, lépj be GoodID-vel, majd a listából válaszd a NoLagSpace-t
+   ([képekkel](#belépés)). Ha látni szeretnéd a helyzetedet a térképen, engedélyezd a helymeghatározást.
+
+Utána a böngészőnél az **Engedélyezés ebből a forrásból** kapcsolót nyugodtan kikapcsolhatod.
+
+**A Samsung letiltotta a telepítést?** Valószínűleg be van kapcsolva az automatikus blokkoló (Auto Blocker):
+**Beállítások → Biztonság és adatvédelem → Automatikus blokkoló**. A telepítés idejére kapcsold ki, utána
+visszakapcsolhatod.
+
+**Frissítés:** az alkalmazás szól, ha van új verzió, ekkor koppints a **Frissítés** gombra. Első alkalommal az
+Android kéri, hogy engedélyezd a NoLagSpace-nek az appok telepítését. Telepítés előtt mindig megkérdez.
+
 ## Nem akad
 
-| Egy telefonon mérve (2026. dec.) | Hivatalos oldal | NoLagSpace |
+| Saját mérés (2026. dec.) | Hivatalos oldal | NoLagSpace (telefonon) |
 |---|---|---|
-| Tiltott zónák | volt, hogy meg sem jelentek | kb. 3,5 mp |
-| Start után | kb. 85 mp fagyás | nincs akadás |
-| Befejezés után | kb. 51 mp fagyás | nincs akadás |
+| Tiltott zónák | telefonon volt, hogy meg sem jelentek | kb. 3,5 mp |
+| Start után | kb. 85 mp fagyás (asztali gépen) | nincs akadás |
+| Befejezés után | kb. 51 mp fagyás (asztali gépen) | nincs akadás |
+
+A fagyásokat egy-egy valódi repülésnél mértem, a hivatalos oldalon asztali Chrome-ban, a NoLagSpace-ben
+telefonon, ezért ez nem pontos összehasonlítás. Más eszközön eltérhet.
 
 Az új repülés az előző beállításaiddal indul, és repülés közben értesítés mutatja, mennyi időd van még.
 
@@ -36,7 +64,9 @@ Ugyanazt a hivatalos oldalt tölti be, csak gyorsabban.
 - Ha a hivatalos oldal megváltozik, minden javítást kikapcsol, és az eredeti fut tovább.
 - A kód nyílt, bárki megnézheti.
 
-Belépés a telefonon: a GoodID-ben jóváhagyod, aztán a listából a NoLagSpace-t választod.
+### Belépés
+
+A telefonon a GoodID-ben jóváhagyod a belépést, aztán a listából a NoLagSpace-t választod.
 
 ![Belépés három lépésben: koppints a belépésre, hagyd jóvá a GoodID-ben, majd válaszd a NoLagSpace-t](docs/img/login-steps.png)
 
